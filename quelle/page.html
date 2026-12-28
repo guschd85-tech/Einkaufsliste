@@ -222,19 +222,20 @@ function add(names,back={}){const have=new Set(items().map(i=>norm(i.name))),ch=
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,noRec=!Rec,dikt=false,offen=null,ging=false;
 function said(t){const n=spoken(t),back={};if(!n.length)return toast('Nichts verstanden. Bitte nochmal versuchen.');
   const k=add(n,back);k?toast(`Dazu: ${Object.keys(back).map(p=>get(p).name).join(', ')}`,back):toast('Steht schon auf der Liste.')}
-function dictate(){dikt=true;$('add').focus();toast('Tippe auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.')}
+function dictate(m=''){dikt=true;$('add').focus();toast(m+'Tippe ins Feld und auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.');clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,9000)}
 $('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
   const f=$('add'),alt=f.value;let r,txt='',err='',los=false,zu=false,neu=0,t;
   const nach=(ms,fn)=>{clearTimeout(t);t=setTimeout(fn,ms)};
   const ruf=n=>{try{r?.[n]()}catch{}};
   const stop=()=>{if(zu)return;zu=true;nach(2500,end);ruf('stop')};
   const end=()=>{if(rec!==me)return;
-    // Startet das iPhone nach einer früheren Aufnahme nicht, einmal mit frischer Erkennung wiederholen
-    if(!txt&&!zu&&!neu&&(ging||err!=='service-not-allowed')&&err!=='not-allowed'&&err!=='network'&&!(los&&(!err||err==='no-speech'))){neu++;err='';los=false;ruf('abort');return nach(500,start)}
+    // Startet das iPhone nicht, mit frischer Erkennung wiederholen; bricht es ab (Mikrofon noch belegt), bis zu dreimal mit wachsender Pause
+    if(!txt&&!zu&&neu<(err==='aborted'?3:1)&&(ging||err!=='service-not-allowed')&&err!=='not-allowed'&&err!=='network'&&!(los&&(!err||err==='no-speech'))){neu++;err='';los=false;ruf('abort');return nach(neu*600,start)}
     rec=null;clearTimeout(t);if(offen===r)ruf('abort');$('mic').setAttribute('aria-pressed',false);f.readOnly=false;f.value=alt;f.placeholder='Artikel hinzufügen';
     if(txt){ging=true;return said(txt)}if(document.hidden)return;
     if(!los&&!zu&&err!=='not-allowed'&&err!=='network'||err==='service-not-allowed'||err==='language-not-supported'){noRec=!ging;return dictate()}
     if(err==='not-allowed')dikt=true;
+    if(err==='aborted'||err==='audio-capture')return dictate('Das Mikrofon ist gerade belegt, zum Beispiel durch ein Gespräch. ');
     toast(err==='not-allowed'?'Mikrofon ist nicht erlaubt. Bitte in den Einstellungen freigeben oder das Mikrofon der Tastatur nutzen.':err==='network'?'Spracheingabe braucht Internet.':`Nichts gehört. Bitte nochmal versuchen.${err&&err!=='no-speech'?` (${err})`:''}`)};
   const start=()=>{const x=r=new Rec();x.lang='de-DE';x.continuous=true;x.interimResults=true;
     x.onstart=()=>{if(r!==x)return;los=true;if(!txt&&!zu)nach(8000,stop)};
