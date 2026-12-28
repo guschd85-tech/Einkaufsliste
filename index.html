@@ -68,6 +68,8 @@ ul,ol{list-style:none;margin:0;padding:0}
 a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
 dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
 label{display:block;font-weight:600;margin:12px 0 5px}
+.hr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}.hr p{margin:0}#shopen{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;background:#1b1533;color:#fff}header #shic{position:static;width:19px;height:19px;color:#fff}
+#share h3{margin-top:22px}#share p{margin:4px 0 10px}#share{max-height:88dvh;overflow-y:auto}
 /* Ausgaben; Diagrammfarben je Markt auf Unterscheidbarkeit geprüft */
 [data-m=aldi]{--m:light-dark(#1554d1,#4a82f0)}[data-m=penny]{--m:light-dark(#e0a800,#c98500)}[data-m=rossmann]{--m:light-dark(#c3002d,#e0355a)}
 #stat{width:min(560px,calc(100% - 16px));max-width:none;max-height:88dvh;margin:auto auto 8px;padding:20px 18px;overflow-y:auto}
@@ -83,7 +85,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 @media(max-width:379px){h1{font-size:32px}header svg{width:92px;height:84px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
-<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><p>sortiert nach deinem Weg</p>
+<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><div class="hr"><p>sortiert nach deinem Weg</p><button id="shopen"><svg id="shic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7 12 2.8 16.5 7M6 11H5v10h14V11h-1"/></svg>Teilen</button></div>
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
@@ -97,14 +99,17 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 </section>
 <section id="v-laufweg" hidden>
  <h2>Dein Laufweg</h2><p id="learned"></p><div id="route"></div><button class="x" id="reset">Laufweg zurücksetzen</button>
- <h2>Gemeinsam nutzen</h2>
- <div id="shoff"><p>Verbinde eine eigene kostenlose Firebase-Datenbank, dann teilst du die Liste per Link. Ohne Verbindung bleibt alles auf diesem Gerät.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
- <div id="shon" hidden><p>Diese Liste ist gemeinsam. Wer den Link hat, kann sie lesen und ändern.</p><div class="row"><button class="p" id="shlink">Link teilen</button><button class="x" id="shend">Verknüpfung lösen</button></div></div>
- <p class="note" id="shmsg" role="status"></p>
 </section></main>
 <footer class="w note"><p>Private App, nicht von ALDI SÜD, PENNY oder Rossmann. Logos und Marken gehören den jeweiligen Unternehmen.</p></footer>
 <div class="dock"><div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish" aria-label="Einkauf beenden">Beenden</button></div></div><button id="fab" aria-label="Ausgaben anzeigen und filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2.2v-4.3z"/></svg></button></div>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
+<h3>App mit gemeinsamer Liste</h3>
+<div id="shon" hidden><p>Ihr seht dieselbe Liste, Häkchen und Ausgaben. Wer den Link hat, kann alles lesen und ändern.</p><button class="p" id="shlink">Link zur Liste teilen</button></div>
+<div id="shoff"><p>Dafür braucht die App einmalig eine eigene kostenlose Firebase-Datenbank. Danach reicht ein Link.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
+<h3>Nur die App</h3><p>Die andere Person bekommt die App mit eigener, leerer Liste.</p><button id="shapp">Link zur App teilen</button>
+<p class="note" id="shmsg" role="status"></p>
+<button class="x" id="shend" hidden>Verknüpfung auf diesem Gerät lösen</button></dialog>
 <dialog id="stat" aria-labelledby="sth"><div class="sh"><h2 id="sth">Ausgaben</h2><button id="stx" aria-label="Schließen">×</button></div>
 <div class="two"><div><label for="fs">Markt</label><select id="fs"></select></div><div><label for="fm">Monat</label><select id="fm"></select></div></div>
 <p class="big" id="stsum"></p><p class="note" id="stinfo"></p>
@@ -161,18 +166,22 @@ window.webReady=(async()=>{
   for(const a of document.querySelectorAll('nav a')){const v=a.hash.slice(1).split('~')[0];a.hash=v+(conf?'~'+conf:'')}
   history.replaceState(null,'','#'+(location.hash.slice(1).split('~')[0]||'liste')+(conf?'~'+conf:''));
   const $=i=>document.getElementById(i),msg=t=>$('shmsg').textContent=t;
-  $('shoff').hidden=!!conf;$('shon').hidden=!conf;
+  $('shoff').hidden=!!conf;$('shon').hidden=$('shend').hidden=!conf;
+  $('shopen').onclick=()=>{msg('');$('share').showModal()};$('shx').onclick=()=>$('share').close();$('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
+  try{if(sessionStorage.getItem('ek-share')){sessionStorage.removeItem('ek-share');$('share').showModal();msg('Verbunden. Jetzt kannst du die Liste teilen.')}}catch{}
   $('shgo').onclick=async()=>{
     const h=$('shurl').value.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/.*$/,'');
     const c=h+'~'+btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_');
     if(!OKCONF.test(c))return msg('Das ist keine Firebase-Datenbank-Adresse. Sie endet auf firebasedatabase.app oder firebaseio.com.');
     msg('Verbinde …');
     try{await send(c,'state/ping',{t:Date.now()});await move(c,()=>true)}catch{return msg('Keine Verbindung. Adresse und Datenbank-Regeln prüfen.')}
-    location.hash='laufweg~'+c;location.reload()};
-  $('shlink').onclick=async()=>{const url=location.href.split('#')[0]+'#liste~'+conf;
-    try{if(navigator.share)await navigator.share({title:'Einkaufsliste',url});else{await navigator.clipboard.writeText(url);msg('Link kopiert.')}}catch(e){if(e.name!=='AbortError')msg(url)}};
+    try{sessionStorage.setItem('ek-share','1')}catch{}location.hash='liste~'+c;location.reload()};
+  const teile=async(title,hash)=>{const url=location.href.split('#')[0]+hash;
+    try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);msg('Link kopiert.')}}catch(e){if(e.name!=='AbortError')msg(url)}};
+  $('shlink').onclick=()=>teile('Gemeinsame Einkaufsliste','#liste~'+conf);
+  $('shapp').onclick=()=>teile('Einkaufsliste','');
   $('shend').onclick=()=>{if(!ready)return msg('Erst verbinden lassen, sonst fehlen Artikel.');if(!confirm('Verknüpfung auf diesem Gerät lösen? Eine Kopie der Liste bleibt hier.'))return;
-    LS.set('ek-tree',T);localStorage.removeItem('ek-conf');LS.set('ek-base',{});location.hash='laufweg';location.reload()};
+    LS.set('ek-tree',T);localStorage.removeItem('ek-conf');LS.set('ek-base',{});location.hash='liste';location.reload()};
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }

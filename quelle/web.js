@@ -47,18 +47,22 @@ window.webReady=(async()=>{
   for(const a of document.querySelectorAll('nav a')){const v=a.hash.slice(1).split('~')[0];a.hash=v+(conf?'~'+conf:'')}
   history.replaceState(null,'','#'+(location.hash.slice(1).split('~')[0]||'liste')+(conf?'~'+conf:''));
   const $=i=>document.getElementById(i),msg=t=>$('shmsg').textContent=t;
-  $('shoff').hidden=!!conf;$('shon').hidden=!conf;
+  $('shoff').hidden=!!conf;$('shon').hidden=$('shend').hidden=!conf;
+  $('shopen').onclick=()=>{msg('');$('share').showModal()};$('shx').onclick=()=>$('share').close();$('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
+  try{if(sessionStorage.getItem('ek-share')){sessionStorage.removeItem('ek-share');$('share').showModal();msg('Verbunden. Jetzt kannst du die Liste teilen.')}}catch{}
   $('shgo').onclick=async()=>{
     const h=$('shurl').value.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/.*$/,'');
     const c=h+'~'+btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_');
     if(!OKCONF.test(c))return msg('Das ist keine Firebase-Datenbank-Adresse. Sie endet auf firebasedatabase.app oder firebaseio.com.');
     msg('Verbinde …');
     try{await send(c,'state/ping',{t:Date.now()});await move(c,()=>true)}catch{return msg('Keine Verbindung. Adresse und Datenbank-Regeln prüfen.')}
-    location.hash='laufweg~'+c;location.reload()};
-  $('shlink').onclick=async()=>{const url=location.href.split('#')[0]+'#liste~'+conf;
-    try{if(navigator.share)await navigator.share({title:'Einkaufsliste',url});else{await navigator.clipboard.writeText(url);msg('Link kopiert.')}}catch(e){if(e.name!=='AbortError')msg(url)}};
+    try{sessionStorage.setItem('ek-share','1')}catch{}location.hash='liste~'+c;location.reload()};
+  const teile=async(title,hash)=>{const url=location.href.split('#')[0]+hash;
+    try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);msg('Link kopiert.')}}catch(e){if(e.name!=='AbortError')msg(url)}};
+  $('shlink').onclick=()=>teile('Gemeinsame Einkaufsliste','#liste~'+conf);
+  $('shapp').onclick=()=>teile('Einkaufsliste','');
   $('shend').onclick=()=>{if(!ready)return msg('Erst verbinden lassen, sonst fehlen Artikel.');if(!confirm('Verknüpfung auf diesem Gerät lösen? Eine Kopie der Liste bleibt hier.'))return;
-    LS.set('ek-tree',T);localStorage.removeItem('ek-conf');LS.set('ek-base',{});location.hash='laufweg';location.reload()};
+    LS.set('ek-tree',T);localStorage.removeItem('ek-conf');LS.set('ek-base',{});location.hash='liste';location.reload()};
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
