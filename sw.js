@@ -6,7 +6,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
   e.respondWith((async () => {
     const c = await caches.open('ek');
-    const net = fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; });
+    // Eigene Dateien immer beim Server nachfragen, sonst zeigt der Browser bis zu 10 Minuten die alte Fassung
+    const net = fetch(e.request, u.origin === location.origin ? { cache: 'no-cache' } : {}).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; });
     const slow = new Promise(ok => setTimeout(ok, 3000));   // schwacher Empfang im Laden: nach 3 s Kopie nehmen
     const r = await Promise.race([net.catch(() => null), slow]);
     return r || await c.match(e.request) || net;

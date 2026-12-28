@@ -107,7 +107,7 @@ a.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
 /* Ausgaben; Diagrammfarben je Markt auf Unterscheidbarkeit geprüft */
 [data-m=aldi]{--m:light-dark(#1554d1,#4a82f0)}[data-m=penny]{--m:light-dark(#e0a800,#c98500)}[data-m=rossmann]{--m:light-dark(#c3002d,#e0355a)}
 #stat .pan{align-self:end;margin-bottom:8px}
-.sh{display:flex;align-items:center;justify-content:space-between}.sh h2{margin:0}.sh button{width:48px;padding:0;font-size:24px}button:is(#ex,#ldx,#rex)[hidden]{display:none}button:is(#ex,#ldx,#rex):not([hidden]){display:grid;place-items:center;color:#ff4b50}:is(#ex,#ldx,#rex) svg{width:24px}
+.sh{display:flex;align-items:center;justify-content:space-between}.sh h2{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}.sh button{flex:none}#rdel{margin:0 8px}.sh button{width:48px;padding:0;font-size:24px}button:is(#ex,#ldx,#rex,#rdel)[hidden]{display:none}button:is(#ex,#ldx,#rex,#rdel):not([hidden]){display:grid;place-items:center;color:#ff4b50}:is(#ex,#ldx,#rex,#rdel) svg{width:24px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{margin-top:10px}.two select{padding-inline:12px}
 .big{font-size:42px;font-weight:700;line-height:1.05;margin:18px 0 2px;letter-spacing:-.02em}
 .seg{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:16px 0}.seg button{flex:1;min-height:44px;background:none;border-radius:12px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -142,7 +142,7 @@ a.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
 <dialog id="ldlg" tabindex="-1" aria-labelledby="ldt"><div class="sh"><h3 id="ldt">Liste bearbeiten</h3><button class="x" id="ldx" aria-label="Liste löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6"/></svg></button></div><label for="ldn">Name</label><input id="ldn" maxlength="30" autocomplete="off"><p class="note" id="ldh" role="status"></p><div class="row"><button class="p" id="lds">Sichern</button><button id="ldc">Abbrechen</button></div></dialog>
 <dialog id="rez" aria-labelledby="rzh"><div class="sh"><h2 id="rzh">Rezepte</h2><button id="rzx" aria-label="Schließen">×</button></div>
 <div class="add" style="display:flex;gap:8px;margin-top:12px"><input id="rzq" type="search" aria-label="Rezepte durchsuchen" placeholder="Rezept oder Zutat"><button class="p" id="rznew">Neu</button></div><div id="rzall"></div><div class="row" id="rzfuss"><button class="x" id="rzweg"></button><button id="rzback"></button></div></dialog>
-<dialog id="rdlg" aria-labelledby="rdh"><div class="sh"><h2 id="rdh"></h2><button id="rdx" aria-label="Schließen">×</button></div>
+<dialog id="rdlg" aria-labelledby="rdh"><div class="sh"><h2 id="rdh"></h2><button class="x" id="rdel" aria-label="Rezept löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6"/></svg></button><button id="rdx" aria-label="Schließen">×</button></div>
 <div class="stp"><button id="rdm" aria-label="Weniger Personen">−</button><b id="rdp" role="status"></b><button id="rdplus" aria-label="Mehr Personen">+</button></div>
 <div id="rdz"></div><p class="note">Ohne Haken kommt nicht auf die Liste. Salz, Pfeffer und Öl hast du meist zu Hause.</p>
 <label for="rdl">Auf welche Liste?</label><select id="rdl"></select><div class="row"><button class="p" id="rda">Auf die Liste</button><button id="rde">Bearbeiten</button></div></dialog>
@@ -788,7 +788,8 @@ $('res').onclick=()=>{const bad=(m,el)=>{$('rem').textContent=m;el.focus()},name
   if(!lines.length)return bad('Bitte mindestens eine Zutat eingeben.',$('rezl').querySelector('input')??$('readd'));
   const id=redit??newId('');put({['rezepte/'+id]:{name,base,text:lines.join('|')}});rn=base;save('ek-pers',rn);$('redlg').close();$('rzq').value='';drawRez();openRec(id)};
 $('red').onclick=()=>{const k='rezepte/'+redit,o=get(k);$('redlg').close();$('rdlg').close();put({[k]:null});if(o)toast('Original wiederhergestellt.',{[k]:o})};
-$('rex').onclick=()=>{const r=recipes().find(x=>x.id===redit);$('redlg').close();$('rdlg').close();if(r)rezWeg([r.id],`${r.name} gelöscht.`)};
+const rdel=id=>{const r=recipes().find(x=>x.id===id);$('redlg').close();$('rdlg').close();if(r)rezWeg([r.id],`${r.name} gelöscht.`)};
+$('rex').onclick=()=>rdel(redit);$('rdel').onclick=()=>rdel(rcur);
 $('q').oninput=drawOffers;
 $('offers').onclick=e=>{const b=e.target.closest('.of');if(!b)return;const n=b.dataset.o,h=onList(n);
   if(h.length){put(Object.fromEntries(h.map(i=>[i.p,null])));toast(`${n} von der Liste genommen.`,Object.fromEntries(h.map(i=>[i.p,strip(i)])))}
