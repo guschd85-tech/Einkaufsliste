@@ -49,6 +49,9 @@ ul,ol{list-style:none;margin:0;padding:0}
 .on .c span:last-child{text-decoration:line-through;color:var(--mute)}
 .it .m{flex:none;font-size:15px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
 .it .h{flex:none;width:44px;min-height:58px;padding:0;background:none;color:var(--mute);touch-action:none;cursor:grab;display:grid;place-items:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it .h svg{width:20px;pointer-events:none}.it.drag{position:relative;z-index:1;box-shadow:0 8px 24px #0005}.it.drag .h{cursor:grabbing}
+/* Nach rechts wischen löscht: roter Streifen links neben der Zeile */
+.it{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it.back{transition:transform .2s}.it.wisch{position:relative;z-index:1;transform:translateX(var(--dx))}
+.it.wisch:before{content:'';position:absolute;top:0;bottom:0;right:calc(100% + 6px);width:max(0px,calc(var(--dx) - 6px));border-radius:18px;background:#8c2a33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6'/%3E%3C/svg%3E") center/26px no-repeat}.it.wisch.arm:before{background-color:#e0222e}
 #auto{width:100%;margin-bottom:10px;min-height:44px;font-size:15px}
 .it .e{flex:none;width:40px;padding:0;background:none;color:var(--mute);font-size:22px}
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;display:flex;gap:8px;z-index:2;pointer-events:none}.dock>*{pointer-events:auto}
@@ -141,7 +144,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 let store=load('ek-store','aldi'),NAME;
 const pick=()=>{setStore(store);NAME=Object.fromEntries(DEPTS)},key=n=>'state/'+n+(store==='aldi'?'':'-'+store),ofStore=x=>(x.store||'aldi')===store;
 // base = letzter Stand der Datenbank, pend = noch nicht gespeicherte Änderungen (überlebt Funklöcher im Laden)
-let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,menuHtml='',drag=null,offLoaded=false;
+let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,menuHtml='',drag=null,swipe=null,offLoaded=false;
 const get=p=>p in pend?pend[p]:base[p]??null;
 const docs=c=>[...new Set([...Object.keys(base),...Object.keys(pend)])].filter(p=>p.startsWith(c)).map(p=>({p,...get(p)}));
 // Eigene Listen: Dokument eigene/<Kennung>, die Artikel tragen die Kennung als store
@@ -166,7 +169,7 @@ const euro=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'}
 const price=i=>priceOf(i,own(),i.offer?offers.flatMap(o=>o.items||[]).find(o=>tidy(o.name)===i.offer)?.price:null);
 const tag=p=>`<span class="m${p.est?' est':''}">${p.v===null?'–':(p.est?'ca. ':'')+euro(p.v)}</span>`;
 function draw(){
-  if(drag)return void(drag.again=true); // beim Ziehen nichts umbauen
+  if(drag||swipe?.on)return void(drag&&(drag.again=true)); // beim Ziehen nichts umbauen
   if(isOwn()&&!get('eigene/'+store)){store='aldi';pick();return show()} // auf einem anderen Gerät gelöscht
   const om=[...Object.entries(STORES).map(([k,v])=>[k,v.name]),...eigene().map(l=>[lid(l),l.name])].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
   if(om!==menuHtml)$('store').innerHTML=menuHtml=om;$('store').value=store;if($('lists').open)drawLists();
@@ -236,7 +239,19 @@ $('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(
 for(const d of document.querySelectorAll('dialog')){const w=document.createElement('div');w.className='pan';w.append(...d.childNodes);d.append(w);if(d.id==='redlg')continue;
   let hit=false;d.addEventListener('pointerdown',e=>hit=e.target===d);d.addEventListener('click',e=>{if(hit&&e.target===d)d.close();hit=false})}
 $('ec').onclick=()=>$('dlg').close();
-$('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
+const del=p=>{const v=get(p);if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
+$('ex').onclick=()=>{$('dlg').close();del(cur)};
+// Wischen: Beginn in der linken Hälfte der Zeile, gelöscht wird erst am rechten Rand
+{const L=$('list');let ende=0;
+L.addEventListener('pointerdown',e=>{const li=e.target.closest('.it');if(!li||swipe||drag||e.button||e.target.closest('.h'))return;const r=li.getBoundingClientRect();if(e.clientX<=r.left+r.width/2)swipe={li,id:e.pointerId,x:e.clientX,y:e.clientY,to:r.left+r.width*.85,on:false}});
+L.addEventListener('pointermove',e=>{const s=swipe;if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=Math.abs(e.clientY-s.y);
+  if(!s.on){if(dy>10&&dy>=dx||dx<-10)return void(swipe=null);if(dx<10||dx<dy*1.5)return;s.on=true;s.li.setPointerCapture(e.pointerId);s.li.classList.add('wisch')}
+  s.li.style.setProperty('--dx',Math.max(0,dx)+'px');s.arm=e.clientX>=s.to;s.li.classList.toggle('arm',s.arm)});
+const aus=e=>{const s=swipe;if(!s||e.pointerId!==s.id)return;swipe=null;if(!s.on)return;ende=Date.now();
+  if(e.type==='pointerup'&&s.arm)return del(s.li.querySelector('[data-c]').dataset.c);s.li.classList.add('back');s.li.style.setProperty('--dx','0px');setTimeout(()=>drag||swipe?.on||draw(),200)};
+L.addEventListener('pointerup',aus);L.addEventListener('pointercancel',aus);
+// Der Klick nach dem Wischen darf nichts abhaken
+L.addEventListener('click',e=>{if(Date.now()-ende<350){e.stopPropagation();e.preventDefault()}},true)}
 $('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
   if(isOwn()){put(ch);return toast(`${c.length} ${c.length===1?'Eintrag':'Einträge'} entfernt.`,back)}
   // Alles in unter einer Minute abgehakt = kein echter Gang durch den Laden
