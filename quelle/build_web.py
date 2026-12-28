@@ -10,7 +10,9 @@ a = s.index('<script type="module">const h=self.claude'); s = s[:a] + s[s.index(
 r('content="width=device-width,initial-scale=1">', '''content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">''')
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<!-- Manifest nur auf Android: iOS würde start_url statt der Adresse mit der gemeinsamen Liste ins Icon übernehmen -->
+<script>if(/Android/.test(navigator.userAgent)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l)}</script>''')
 r('/* Ausgaben;', '''#share h3{margin-top:22px}#share p{margin:4px 0 10px}
 #help details{margin:10px 0}#help ol{margin:0;padding-left:24px;list-style:decimal}#help li{display:list-item;margin:0 0 14px;padding-left:4px}#help li::marker{font-weight:700}#help li>:is(button,a.bt){margin-top:8px}
 a.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
@@ -34,7 +36,7 @@ r('<dialog id="stat"', '''<dialog id="share" aria-labelledby="shh"><div class="s
 <li><b>Adresse in der App einfügen</b> und „Verbinden“ tippen. Fertig!<br><button class="p" id="hpgo">Adresse einfügen</button></li></ol>
 <p class="note">Zeigt Firebase Englisch? Regeln = Rules, Daten = Data, Gesperrter Modus = Locked mode, Veröffentlichen = Publish.</p></div></details>
 <details><summary>Partner einladen</summary><div><ol><li>Menü → <b>Teilen</b> → „Link zur Liste teilen“.</li><li>Link per Nachricht schicken.</li><li>Dein Partner öffnet den Link. Fertig, er braucht kein Konto.</li></ol><p class="note">Wer den Link hat, kann alles sehen und ändern. Schick ihn nur Leuten, denen du vertraust.</p></div></details>
-<details><summary>App auf den Home-Bildschirm</summary><div><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen, manchmal steckt es hinter ⋯.</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li></ol></div></details>
+<details><summary>App auf den Home-Bildschirm</summary><div><p><b>iPhone</b></p><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen, manchmal steckt es hinter ⋯.</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li></ol><p><b>Android</b></p><ol><li>Link in <b>Chrome</b> öffnen.</li><li>Oben rechts auf ⋮ tippen.</li><li>„Zum Startbildschirm hinzufügen“ oder „App installieren“.</li></ol><p class="note">Ihr nutzt eine gemeinsame Liste? Dann den Link zur Liste öffnen, nicht den Link zur App.</p></div></details>
 <details><summary>Verbinden klappt nicht?</summary><div><ol><li>Ist die Adresse vollständig kopiert?</li><li>Ist der Code unter „Regeln“ eingefügt <b>und veröffentlicht</b>?</li><li>Hast du „Realtime Database“ angelegt, nicht „Firestore“?</li><li>Hast du Internet?</li></ol></div></details></dialog>
 <dialog id="stat"'''.replace('RULES', open('../datenbank-regeln.json').read().strip()))
 r("'#'+v===location.hash)", "v===location.hash.slice(1).split('~')[0])")

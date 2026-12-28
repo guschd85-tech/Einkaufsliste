@@ -4,6 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<!-- Manifest nur auf Android: iOS würde start_url statt der Adresse mit der gemeinsamen Liste ins Icon übernehmen -->
+<script>if(/Android/.test(navigator.userAgent)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l)}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:light-dark(#fff,#14121f);--ink:light-dark(#1b1533,#f5f2ff);--mute:light-dark(#5a5570,#b6b0cc);--line:light-dark(#dcd8e8,#3a3552);--soft:light-dark(#f2f0f8,#231f35);--red:light-dark(#c4212f,#ff8a8f);--field:light-dark(#fff,#1d1a2c);--acc:#1554d1;--c:light-dark(#66708a,#a3adc6)}
@@ -179,7 +181,7 @@ a.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
 <li><b>Adresse in der App einfügen</b> und „Verbinden“ tippen. Fertig!<br><button class="p" id="hpgo">Adresse einfügen</button></li></ol>
 <p class="note">Zeigt Firebase Englisch? Regeln = Rules, Daten = Data, Gesperrter Modus = Locked mode, Veröffentlichen = Publish.</p></div></details>
 <details><summary>Partner einladen</summary><div><ol><li>Menü → <b>Teilen</b> → „Link zur Liste teilen“.</li><li>Link per Nachricht schicken.</li><li>Dein Partner öffnet den Link. Fertig, er braucht kein Konto.</li></ol><p class="note">Wer den Link hat, kann alles sehen und ändern. Schick ihn nur Leuten, denen du vertraust.</p></div></details>
-<details><summary>App auf den Home-Bildschirm</summary><div><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen, manchmal steckt es hinter ⋯.</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li></ol></div></details>
+<details><summary>App auf den Home-Bildschirm</summary><div><p><b>iPhone</b></p><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen, manchmal steckt es hinter ⋯.</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li></ol><p><b>Android</b></p><ol><li>Link in <b>Chrome</b> öffnen.</li><li>Oben rechts auf ⋮ tippen.</li><li>„Zum Startbildschirm hinzufügen“ oder „App installieren“.</li></ol><p class="note">Ihr nutzt eine gemeinsame Liste? Dann den Link zur Liste öffnen, nicht den Link zur App.</p></div></details>
 <details><summary>Verbinden klappt nicht?</summary><div><ol><li>Ist die Adresse vollständig kopiert?</li><li>Ist der Code unter „Regeln“ eingefügt <b>und veröffentlicht</b>?</li><li>Hast du „Realtime Database“ angelegt, nicht „Firestore“?</li><li>Hast du Internet?</li></ol></div></details></dialog>
 <dialog id="stat" aria-labelledby="sth"><div class="sh"><h2 id="sth">Ausgaben</h2><button id="stx" aria-label="Schließen">×</button></div>
 <div class="two"><div><label for="fs">Markt</label><select id="fs"></select></div><div><label for="fm">Monat</label><select id="fm"></select></div></div>
