@@ -32,7 +32,7 @@ window.claude={use:async n=>n==='db'?db:null};
 // Beitritt und Wechsel: erst hochladen, dann umschalten, damit nichts verloren geht
 async function move(c,keep){
   const all={...T};for(const[k,v]of Object.entries(LS.get('ek-pend')||{}))if(v===null)delete all[k];else all[k]=v;
-  for(const k in all)if(keep(k))await send(c,k,all[k]);
+  for(const k in all)if(keep(k,all[k]))await send(c,k,all[k]);
   LS.set('ek-conf',c);LS.set('ek-pend',{});LS.set('ek-base',{});localStorage.removeItem('ek-tree');
 }
 const linked=location.hash.slice(1).split('~').slice(1).join('~');
@@ -40,7 +40,7 @@ window.webReady=(async()=>{
   if(linked&&linked!==conf&&OKCONF.test(linked)){
     const mine=Object.keys(T).some(k=>/^(items|spend|eigene|rezepte)\//.test(k))||conf;
     if(!mine||confirm(conf?'Zu dieser anderen gemeinsamen Liste wechseln?':'Der gemeinsamen Liste beitreten? Deine Listen, Rezepte und Ausgaben kommen mit dazu.'))
-      try{await move(linked,k=>!conf&&/^(items|spend|eigene|rezepte)\//.test(k));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
+      try{await move(linked,(k,v)=>!conf&&!v.weg&&/^(items|spend|eigene|rezepte)\//.test(k));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
   }
   if(conf){listen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&es.readyState===2)listen()})}
   // Verknüpfung in der Adresse halten: iOS übernimmt sie so in das Home-Bildschirm-Symbol
