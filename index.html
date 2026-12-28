@@ -65,7 +65,8 @@ ul,ol{list-style:none;margin:0;padding:0}
 #menu div button:before{content:'';position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--acc) 26%,transparent);-webkit-backdrop-filter:blur(1.5px) brightness(.55);backdrop-filter:blur(1.5px) brightness(.55);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 55%,#ffffff80)}
 #menu div button:active:before{background:var(--acc)}#menu div svg{position:relative;width:25px;filter:drop-shadow(0 1px 2px #000c)}
 #menu div button:before,#menu div svg{animation:hoch .28s cubic-bezier(.2,.9,.3,1.25) var(--d,0s) backwards}#menu div button:nth-child(3){--d:.04s}#menu div button:nth-child(2){--d:.08s}#menu div button:nth-child(1){--d:.12s}
-@keyframes hoch{from{transform:translateY(70px) scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#menu div button:before,#menu div svg{animation:none}}
+#menu div button:after{content:attr(title);position:absolute;right:calc(100% + 8px);padding:3px 8px;border-radius:9px;background:#14121fd9;color:#fff;font-size:12px;font-weight:500;line-height:1.3;white-space:nowrap;animation:da .2s calc(var(--d,0s) + .12s) backwards}@keyframes da{from{opacity:0}}
+@keyframes hoch{from{transform:translateY(70px) scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#menu div button:before,#menu div button:after,#menu div svg{animation:none}}
 #finish{flex:1;min-height:68px;border-radius:24px;background:light-dark(#1b1533,#3a3163);color:#fff;font-size:19px;box-shadow:0 8px 28px #0006}
 #sum{max-width:calc(100% - 140px);margin:10px 0 4px}#sum b{display:block;font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}#sum small{display:block;font-size:15px;line-height:1.3;margin-top:2px}
 #toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
