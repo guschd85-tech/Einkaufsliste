@@ -68,6 +68,9 @@ ul,ol{list-style:none;margin:0;padding:0}
 a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
 dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
 label{display:block;font-weight:600;margin:12px 0 5px}
+/* Eigene Listen: ohne Preise, Abteilungen, Angebote und Laufweg */
+[data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav,#fab){display:none}
+#store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
 header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
 #menu{position:relative;margin:0;padding:0;background:none}#menu summary{padding:0;min-height:0;list-style:none;width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:#1b1533;color:#fff;cursor:pointer}#menu summary::-webkit-details-marker{display:none}#menu svg{position:static;width:24px;height:24px;color:#fff}
 #menu div{position:absolute;left:0;top:54px;width:210px;padding:6px;border-radius:20px;background:var(--bg);box-shadow:0 10px 34px #0007}#menu div button{display:block;width:100%;text-align:left;background:none;color:var(--ink)}#menu div button:active{background:var(--soft)}
@@ -87,7 +90,7 @@ header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
 @media(max-width:379px){h1{font-size:23px}header svg{width:92px;height:84px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
-<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><div class="hd"><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details><h1>Einkaufsliste</h1></div><select id="store" aria-label="Laden wählen"></select><p>sortiert nach deinem Weg</p>
+<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><div class="hd"><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div><button id="mlist">Listen</button><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details><h1>Einkaufsliste</h1></div><select id="store" aria-label="Laden wählen"></select><p id="sub"></p>
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
@@ -105,9 +108,12 @@ header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
 <footer class="w note"><p>Private App, nicht von ALDI SÜD, PENNY oder Rossmann. Logos und Marken gehören den jeweiligen Unternehmen.</p></footer>
 <div class="dock"><div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish" aria-label="Einkauf beenden">Beenden</button></div></div><button id="fab" aria-label="Ausgaben anzeigen und filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2.2v-4.3z"/></svg></button></div>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<dialog id="lists" aria-labelledby="lsh"><div class="sh"><h2 id="lsh">Listen</h2><button id="lsx" aria-label="Schließen">×</button></div><div id="lsall"></div>
+<h3>Neue Liste</h3><p class="note">Eigene Listen haben keine Preise und zählen nicht zu den Ausgaben.</p><form class="add" id="lsform"><input id="lsn" aria-label="Name der neuen Liste" placeholder="z. B. Baumarkt" autocomplete="off" enterkeyhint="done" maxlength="30"><button class="p">Anlegen</button></form><p class="note" id="lsmsg" role="status"></p></dialog>
+<dialog id="ldlg"><h3>Liste bearbeiten</h3><label for="ldn">Name</label><input id="ldn" maxlength="30" autocomplete="off"><p class="note" id="ldh" role="status"></p><div class="row"><button class="p" id="lds">Sichern</button><button id="ldc">Abbrechen</button><button class="x" id="ldx">Löschen</button></div></dialog>
 <dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
 <h3>App mit gemeinsamer Liste</h3>
-<div id="shon" hidden><p>Ihr seht dieselbe Liste, Häkchen und Ausgaben. Wer den Link hat, kann alles lesen und ändern.</p><button class="p" id="shlink">Link zur Liste teilen</button></div>
+<div id="shon" hidden><p>Ihr seht dieselben Listen, Häkchen und Ausgaben, auch eigene Listen. Wer den Link hat, kann alles lesen und ändern.</p><button class="p" id="shlink">Link zur Liste teilen</button></div>
 <div id="shoff"><p>Dafür braucht die App einmalig eine eigene kostenlose Firebase-Datenbank. Danach reicht ein Link.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
 <h3>Nur die App</h3><p>Die andere Person bekommt die App mit eigener, leerer Liste.</p><button id="shapp">Link zur App teilen</button>
 <p class="note" id="shmsg" role="status"></p>
@@ -159,9 +165,9 @@ async function move(c,keep){
 const linked=location.hash.slice(1).split('~').slice(1).join('~');
 window.webReady=(async()=>{
   if(linked&&linked!==conf&&OKCONF.test(linked)){
-    const mine=Object.keys(T).some(k=>/^(items|spend)\//.test(k))||conf;
+    const mine=Object.keys(T).some(k=>/^(items|spend|eigene)\//.test(k))||conf;
     if(!mine||confirm(conf?'Zu dieser anderen gemeinsamen Liste wechseln?':'Der gemeinsamen Liste beitreten? Deine Artikel und Ausgaben kommen mit dazu.'))
-      try{await move(linked,k=>!conf&&/^(items|spend)\//.test(k));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
+      try{await move(linked,k=>!conf&&/^(items|spend|eigene)\//.test(k));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
   }
   if(conf){listen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&es.readyState===2)listen()})}
   // Verknüpfung in der Adresse halten: iOS übernimmt sie so in das Home-Bildschirm-Symbol
@@ -347,12 +353,16 @@ function spendTable(list, store = '', month = '') {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // Gewählter Laden gilt je Gerät. ALDI behält die alten Schlüssel, damit Gespeichertes weiter lädt.
-let store=load('ek-store','aldi'),NAME;if(!Object.hasOwn(STORES,store))store='aldi';
-const pick=()=>{setStore(store);NAME=Object.fromEntries(DEPTS)},key=n=>'state/'+n+(store==='aldi'?'':'-'+store),ofStore=x=>(x.store||'aldi')===store;pick();
+let store=load('ek-store','aldi'),NAME;
+const pick=()=>{setStore(store);NAME=Object.fromEntries(DEPTS)},key=n=>'state/'+n+(store==='aldi'?'':'-'+store),ofStore=x=>(x.store||'aldi')===store;
 // base = letzter Stand der Datenbank, pend = noch nicht gespeicherte Änderungen (überlebt Funklöcher im Laden)
-let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,offLoaded=false;
+let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,menuHtml='',offLoaded=false;
 const get=p=>p in pend?pend[p]:base[p]??null;
 const docs=c=>[...new Set([...Object.keys(base),...Object.keys(pend)])].filter(p=>p.startsWith(c)).map(p=>({p,...get(p)}));
+// Eigene Listen: Dokument eigene/<Kennung>, die Artikel tragen die Kennung als store
+const eigene=()=>docs('eigene/').filter(l=>l.name).sort((a,b)=>a.p<b.p?-1:1),lid=l=>l.p.slice(7),isOwn=()=>!Object.hasOwn(STORES,store);
+const BOX={color:'#0f766e',box:'0 0 24 24',logo:'M5 1h14a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1zM6 6h3v3H6zm5 .5h7v2h-7zM6 10.5h3v3H6zm5 .5h7v2h-7zM6 15h3v3H6zm5 .5h7v2h-7z'};
+if(isOwn()&&!get('eigene/'+store))store='aldi';pick();
 const items=()=>docs('items/').filter(i=>i.name&&ofStore(i));
 const spend=()=>docs('spend/').filter(x=>Object.hasOwn(STORES,x.store)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.sum>=0);
 const words=()=>get(key('words'))?.map??{},route=()=>get(key('route'))??{wins:{},trips:0};
@@ -371,15 +381,19 @@ const euro=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'}
 const price=i=>priceOf(i,own(),i.offer?offers.flatMap(o=>o.items||[]).find(o=>tidy(o.name)===i.offer)?.price:null);
 const tag=p=>`<span class="m${p.est?' est':''}">${p.v===null?'–':(p.est?'ca. ':'')+euro(p.v)}</span>`;
 function draw(){
+  if(isOwn()&&!get('eigene/'+store)){store='aldi';pick();return show()} // auf einem anderen Gerät gelöscht
+  const om=[...Object.entries(STORES).map(([k,v])=>[k,v.name]),...eigene().map(l=>[lid(l),l.name])].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+  if(om!==menuHtml)$('store').innerHTML=menuHtml=om;$('store').value=store;if($('lists').open)drawLists();
   const all=items(),ord=orderOf(route().wins),done=all.filter(i=>i.at).length;
   // Nur Produkte: sortiert nach Laufweg, Abgehaktes ans Ende
-  all.sort((a,b)=>!!a.at-!!b.at||ord.indexOf(a.dept)-ord.indexOf(b.dept)||a.name.localeCompare(b.name,'de'));
-  $('list').innerHTML=all.length?`<ul>${all.map(i=>`<li data-d="${esc(i.dept)}" class="it${i.at?' on':''}"><button class="c" data-c="${esc(i.p)}" role="checkbox" aria-checked="${!!i.at}">${check}<span>${esc(i.name)}</span></button>${tag(price(i))}<button class="e" data-e="${esc(i.p)}" aria-label="${esc(i.name)} bearbeiten">⋯</button></li>`).join('')}</ul>`
-   :'<h2>Noch nichts auf der Liste</h2><p>Artikel oben eintippen oder Angebote antippen. Die App sortiert sie nach deinem Laufweg.</p>';
-  $('bar').hidden=!all.length||view()!=='liste';$('finish').hidden=!done;
+  const me=isOwn();all.sort((a,b)=>!!a.at-!!b.at||(me?(a.p<b.p?-1:1):0)||ord.indexOf(a.dept)-ord.indexOf(b.dept)||a.name.localeCompare(b.name,'de'));
+  $('list').innerHTML=all.length?`<ul>${all.map(i=>`<li data-d="${me?'eigen':esc(i.dept)}" class="it${i.at?' on':''}"><button class="c" data-c="${esc(i.p)}" role="checkbox" aria-checked="${!!i.at}">${check}<span>${esc(i.name)}</span></button>${me?'':tag(price(i))}<button class="e" data-e="${esc(i.p)}" aria-label="${esc(i.name)} bearbeiten">⋯</button></li>`).join('')}</ul>`
+   :`<h2>Noch nichts auf der Liste</h2><p>${me?'Oben eintippen, was auf diese Liste soll.':'Artikel oben eintippen oder Angebote antippen. Die App sortiert sie nach deinem Laufweg.'}</p>`;
+  $('bar').hidden=!all.length||view()!=='liste';$('finish').hidden=!done;$('finish').textContent=me?'Aufräumen':'Beenden';$('finish').setAttribute('aria-label',me?'Aufräumen: Erledigtes entfernen':'Einkauf beenden');
   const ps=all.map(i=>({...price(i),at:i.at})),sum=l=>l.reduce((s,x)=>s+(x.v||0),0),none=ps.filter(x=>x.v===null).length;
   $('total').textContent=`${ps.some(x=>x.est)?'ca. ':''}${euro(sum(ps))}`;
   $('count').textContent=[done?`${done} von ${all.length} im Wagen, ${euro(sum(ps.filter(x=>x.at)))}`:`${all.length} Artikel, ohne Pfand`,none?`${none} ohne Preis`:''].filter(Boolean).join(' · ');
+  if(me){$('total').textContent=`${done} von ${all.length} erledigt`;$('count').textContent=''}
   const t=route().trips;$('learned').textContent=t?`Gelernt aus ${t} ${t===1?'Einkauf':'Einkäufen'}. Ältere Einkäufe zählen weniger.`:'Noch nichts gelernt. Das ist eine angenommene Startreihenfolge; sie passt sich an, sobald du im Laden abhakst und den Einkauf beendest.';
   $('route').innerHTML=ord.map(d=>`<div class="stop" data-d="${d}"><h3>${NAME[d]}</h3></div>`).join('');marks();status();if($('stat').open)drawStat()}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
@@ -387,16 +401,16 @@ const plus='<span class="box"><svg class="plus" viewBox="0 0 18 18" fill="none" 
 const onList=n=>items().filter(i=>i.offer===n||norm(i.name)===norm(n));
 // Nur Markierungen ändern, damit Scrollposition und Fokus bleiben
 function marks(){const h=new Set(items().flatMap(i=>[norm(i.name),norm(i.offer||'')]));for(const b of document.querySelectorAll('.of')){const on=h.has(norm(b.dataset.o));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
-function drawOffers(){
+function drawOffers(){if(isOwn())return;
   const n=new Date(),e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(7-n.getDay())%7),q=norm($('q').value);
   const cur=offers.filter(o=>ofStore(o)&&o.from<=ymd(e)&&o.to>=ymd(n)).sort((a,b)=>a.from<b.from?-1:1);$('q').hidden=$('ohint').hidden=!cur.length;
   if(!cur.length){$('offers').innerHTML=`<p>${STORES[store].manual?'Rossmann erlaubt keinen automatischen Abruf. Angebote dort ansehen und Artikel von Hand auf die Liste setzen.':offLoaded||!db?'Für diese Woche sind noch keine Angebote geladen.':'Angebote werden geladen.'}</p><p><a class="l" href="${STORES[store].url}">Angebote bei ${STORES[store].name} ansehen</a></p>`;return}
   let c=0;const h=cur.map(o=>{const l=(o.items||[]).filter(i=>!q||norm(`${i.name} ${i.info||''}`).includes(q));c+=l.length;
     return l.length?`<h2>Ab ${esc(day(o.from))}</h2><div class="ofs">${l.map(i=>`<button class="of" data-d="${esc(words()[core(tidy(i.name))]??i.dept??offerDept(i.name,words()))}" data-o="${esc(tidy(i.name))}" data-p="${esc(i.price)}" aria-pressed="false">${plus}<b>${esc(tidy(i.name))}</b><small>${esc(i.info)}</small><span class="pr">${euro(i.price)}${i.old?`<s>${euro(i.old)}</s>`:''}</span></button>`).join('')}</div>`:''}).join('');
   $('offers').innerHTML=(c?h:'<p>Kein Angebot passt zur Suche.</p>')+`<p class="note">Stand ${esc(day(cur[0].fetched))}. Preise ohne Gewähr, Auswahl je Filiale verschieden. <a class="l" href="${STORES[store].url}">Quelle: ${STORES[store].name}</a></p>`;marks()}
-const view=()=>['angebote','laufweg'].find(v=>v===location.hash.slice(1).split('~')[0])||'liste';
-function show(){const v=view(),t=STORES[store];document.body.dataset.s=store;document.body.style.setProperty('--acc',t.color);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.color);
-  $('logo').setAttribute('viewBox',t.box);$('logo').firstChild.setAttribute('d',t.logo);for(const a of document.querySelectorAll('nav a')){const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();drawOffers()}
+const view=()=>isOwn()?'liste':['angebote','laufweg'].find(v=>v===location.hash.slice(1).split('~')[0])||'liste';
+function show(){const me=isOwn(),v=view(),t=me?BOX:STORES[store];document.body.dataset.s=me?'eigen':store;document.body.toggleAttribute('data-own',me);$('sub').textContent=me?'eigene Liste, ohne Preise':'sortiert nach deinem Weg';document.body.style.setProperty('--acc',t.color);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.color);
+  $('logo').setAttribute('viewBox',t.box);$('logo').firstChild.setAttribute('d',t.logo);for(const a of document.querySelectorAll('nav a')){const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();if(!me)drawOffers()}
 function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
 const newId=(c='items/')=>c+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const strip=({p,...v})=>v;
@@ -408,13 +422,14 @@ $('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
   if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}
   else{cur=p;$('en').value=v.name;$('ed').innerHTML=DEPTS.map(([d,n])=>`<option value="${d}">${n}</option>`).join('');$('ed').value=v.dept;const q=price({...v,name:core(v.name)}),pf=x=>x.toFixed(2).replace('.',',');$('epr').value=q.est||q.v===null?'':pf(q.v);$('epr').placeholder=q.v===null?'unbekannt':'ca. '+pf(q.v);$('eh').textContent='Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.';$('dlg').showModal()}};
-$('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(!n||!v)return;const raw=$('epr').value.trim().replace(/€/g,'').replace(',','.').trim(),pr=raw===''?null:+raw;if(pr!==null&&!(pr>=0&&pr<10000)){$('eh').textContent='Bitte einen Preis wie 1,99 eingeben.';return $('epr').focus()}
+$('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(!n||!v)return;if(isOwn()){$('dlg').close();return put({[cur]:{...v,name:n}})}const raw=$('epr').value.trim().replace(/€/g,'').replace(',','.').trim(),pr=raw===''?null:+raw;if(pr!==null&&!(pr>=0&&pr<10000)){$('eh').textContent='Bitte einen Preis wie 1,99 eingeben.';return $('epr').focus()}
   const was=price({...v,name:core(v.name)}),ch={[cur]:{...v,name:n,dept:d}},map={...own()},k=core(n);
   if(pr===null)delete map[k];else if(was.est||was.v!==pr)map[k]=pr;
   if(JSON.stringify(map)!==JSON.stringify(own()))ch[key('prices')]={map};if(d!==classify(n,words()))ch[key('words')]={map:{...words(),[core(n)]:d}};$('dlg').close();put(ch)};
 $('ec').onclick=()=>$('dlg').close();
 $('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
 $('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
+  if(isOwn()){put(ch);return toast(`${c.length} ${c.length===1?'Eintrag':'Einträge'} entfernt.`,back)}
   // Alles in unter einer Minute abgehakt = kein echter Gang durch den Laden
   const ok=visited.length>1&&ms>=60000;if(ok){ch[key('route')]={wins:learn(old.wins,visited),trips:old.trips+1};back[key('route')]=old}
   const ps=c.map(price),s=Math.round(ps.reduce((t,x)=>t+(x.v||0),0)*100)/100,id=newId('spend/');
@@ -450,8 +465,24 @@ $('sdc').onclick=()=>$('sdlg').close();
 $('sdx').onclick=()=>{if($('sdx').textContent==='Löschen')return $('sdx').textContent='Wirklich löschen?';$('sdlg').close();put({[buy]:null})};
 $('toast').lastChild.onclick=()=>{$('toast').hidden=true;if(undo)put(undo);undo=null};
 $('reset').onclick=()=>{const o=route();put({[key('route')]:{wins:{},trips:0}});toast('Laufweg zurückgesetzt.',{[key('route')]:o})};
-$('store').innerHTML=Object.entries(STORES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');$('store').value=store;
-$('store').onchange=()=>{store=$('store').value;save('ek-store',store);pick();$('q').value='';show()};
+function go(id){store=id;save('ek-store',store);pick();$('q').value='';show()}
+$('store').onchange=()=>go($('store').value);
+// Listen verwalten
+let lcur=null;
+function drawLists(){const open=docs('items/').filter(i=>i.name&&!i.at),row=(k,n,c,own)=>{const z=open.filter(i=>(i.store||'aldi')===k).length;
+    return `<div class="lr"><button class="go" data-l="${esc(k)}"${k===store?' aria-current="true"':''}><i style="background:${c}"></i><span>${esc(n)}</span><small>${z?z+' offen':'leer'}</small></button>${own?`<button class="ed" data-le="${esc(k)}" aria-label="Liste ${esc(n)} bearbeiten">⋯</button>`:''}</div>`};
+  $('lsall').innerHTML=Object.entries(STORES).map(([k,v])=>row(k,v.name,v.color)).join('')+eigene().map(l=>row(lid(l),l.name,BOX.color,true)).join('')}
+const taken=(n,but)=>[...Object.values(STORES),...eigene().filter(l=>l.p!==but)].some(l=>norm(l.name)===norm(n));
+$('mlist').onclick=()=>{$('lsmsg').textContent='';drawLists();$('lists').showModal()};$('lsx').onclick=()=>$('lists').close();
+$('lists').onclick=e=>{if(e.target===$('lists'))return $('lists').close();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){$('lists').close();go(b.dataset.l)}
+  else if(b.dataset.le){lcur='eigene/'+b.dataset.le;const l=get(lcur);if(!l)return;$('ldn').value=l.name;$('ldh').textContent='';$('ldx').textContent='Löschen';$('ldlg').showModal()}};
+$('lsform').onsubmit=e=>{e.preventDefault();const n=$('lsn').value.trim();if(!n)return $('lsn').focus();if(taken(n))return $('lsmsg').textContent='Diese Liste gibt es schon.';
+  const p=newId('eigene/');put({[p]:{name:n}});$('lsn').value='';$('lists').close();go(p.slice(7))};
+$('lds').onclick=()=>{const l=get(lcur),n=$('ldn').value.trim();if(!n)return $('ldn').focus();if(taken(n,lcur))return $('ldh').textContent='Diese Liste gibt es schon.';$('ldlg').close();if(l)put({[lcur]:{...l,name:n}})};
+$('ldc').onclick=()=>$('ldlg').close();
+$('ldx').onclick=()=>{const l=get(lcur),its=docs('items/').filter(i=>i.store===lcur.slice(7));if($('ldx').textContent==='Löschen'){$('ldh').textContent=`Löscht die Liste mit ${its.length} ${its.length===1?'Eintrag':'Einträgen'}.`;return $('ldx').textContent='Wirklich löschen?'}
+  $('ldlg').close();$('lists').close();if(!l)return;const back={[lcur]:l,...Object.fromEntries(its.map(i=>[i.p,strip(i)]))};put(Object.fromEntries(Object.keys(back).map(k=>[k,null])));toast(`Liste ${l.name} gelöscht.`,back)};
 $('q').oninput=drawOffers;
 $('offers').onclick=e=>{const b=e.target.closest('.of');if(!b)return;const n=b.dataset.o,h=onList(n);
   if(h.length){put(Object.fromEntries(h.map(i=>[i.p,null])));toast(`${n} von der Liste genommen.`,Object.fromEntries(h.map(i=>[i.p,strip(i)])))}
@@ -460,7 +491,7 @@ show();
 (async()=>{
   await window.webReady;db=await (window.claude?.use?.('db')??null);if(!db){state='lokal';return show()}
   const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;f(s)},()=>{state='offline';status()});
-  for(const c of['items','state','spend'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
+  for(const c of['eigene','items','state','spend'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
   sub('offers',s=>{offers=s.docs.map(d=>d.data());offLoaded=true;save('ek-off',offers);draw();drawOffers()});
   setTimeout(()=>{offLoaded=true;drawOffers()},10000);flush()
 })();
