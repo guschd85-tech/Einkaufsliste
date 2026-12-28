@@ -1,0 +1,35 @@
+const A = require('assert'), L = require('./logik.js');
+A.equal(L.isbn('978-3-551-55167-2'), '9783551551672');
+A.equal(L.isbn('3-551-55167-7'), '9783551551672');
+A.equal(L.isbn('9783551551673'), '');
+A.equal(L.isbn('4006381333931'), '');           // normaler Artikel, kein Buch
+A.equal(L.band('Bd. 12'), 12); A.equal(L.band('Band 2.5'), 2.5); A.equal(L.band('2019'), 0); A.equal(L.band(''), 0);
+const b = (id, title, author, genre, series = '', vol = 0) => ({ id, title, author, genre, series, vol });
+const st = { books: [b('1', 'C', 'Joanne K. Rowling', 'Fantasy', 'Harry Potter', 3), b('2', 'A', 'Joanne K. Rowling', 'Fantasy', 'harry potter', 1), b('3', 'Es', 'Stephen King', 'Horror'), b('4', 'Momo', 'Michael Ende', 'Fantasy')],
+  series: { 'harry potter': { vols: { 2: { title: 'Kammer', isbn: '9783551551689' }, 4: { title: 'Feuerkelch' } } } } };
+const r = L.regale(st);
+A.deepEqual(r.map(x => x.name), ['Fantasy', 'Horror']);
+A.deepEqual(r[0].plaetze.map(p => (p.fehlt ? '-' : '') + p.title), ['Momo', 'A', '-Kammer', 'C', '-Feuerkelch']);
+A.deepEqual(L.regale(st, 'reihe').map(x => x.name), ['Harry Potter', 'Einzelbände']);
+A.deepEqual(L.regale(st, 'genre', 'momo').map(x => x.plaetze.length), [1]);
+A.equal(L.plaetze('Harry Potter', st.books, { total: 7 }).length, 7);
+A.equal(L.plaetze('Harry Potter', st.books).length, 3);
+A.equal(L.kaufen({ isbn: '9783551551689' }), 'https://www.thalia.de/suche?sq=9783551551689');
+A.equal(L.kaufen({ series: 'Harry Potter', vol: 5, author: 'Joanne K. Rowling' }), 'https://www.thalia.de/suche?sq=Harry%20Potter%20Band%205%20Rowling');
+A.throws(() => L.pruefen({}));
+A.equal(L.pruefen({ books: [{ title: 'x', cover: 'javascript:1' }] }).books[0].cover, '');
+const x = (tag, o) => `<datafield tag="${tag}" ind1=" " ind2=" ">${Object.entries(o).map(([c, v]) => `<subfield code="${c}">${v}</subfield>`).join('')}</datafield>`;
+const marc = (...f) => L.buch(L.marc(`<record xmlns="m" type="Bibliographic">${f.join('')}</record>`)[0]);
+let m = marc(x('020', { a: '9783551551689' }), x('100', { a: 'Rowling, J. K.' }), x('245', { a: 'Harry Potter und die Kammer des Schreckens (Harry Potter 2)' }), x('653', { a: '(VLB-WN)1250: Hardcover / Kinderbücher' }));
+A.deepEqual([m.title, m.series, m.vol, m.author, m.genre], ['Harry Potter und die Kammer des Schreckens', 'Harry Potter', 2, 'J. K. Rowling', 'Kinderbuch']);
+m = marc(x('245', { a: 'Seawalkers (2). Rettung f&#252;r Shari' }));
+A.deepEqual([m.title, m.series, m.vol], ['Rettung für Shari', 'Seawalkers', 2]);
+m = marc(x('245', { a: 'Kriegerin im Schatten' }), x('264', { b: 'dtv' }), x('490', { a: 'dtv', v: '71' }), x('490', { a: 'Throne of glass', v: 'Band 2' }), x('653', { a: '(VLB-WN)2260: Jugend' }), x('653', { a: 'High Fantasy' }));
+A.deepEqual([m.series, m.vol, m.genre], ['Throne of glass', 2, 'Fantasy']);
+m = marc(x('245', { a: 'Buch' }), x('490', { a: 'Die Harry-Potter-Serie', v: '4' }));
+A.equal(m.series, 'Harry Potter');
+m = marc(x('245', { a: '1984' }));
+A.deepEqual([m.title, m.series], ['1984', '']);
+m = marc(x('245', { a: 'Harry Potter', n: '8', p: '7 Bilder : die 7 Buchumschläge / Sabine Wilharm' }));
+A.deepEqual([m.title, m.einzeln], ['7 Bilder : die 7 Buchumschläge', false]);
+console.log('Logik in Ordnung');

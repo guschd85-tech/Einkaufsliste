@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Bücherregal",
+  "short_name": "Bücher",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d3b38",
+  "theme_color": "#1d3b38",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

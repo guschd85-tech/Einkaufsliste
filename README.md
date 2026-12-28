@@ -26,3 +26,7 @@ Wer den Link hat, kann die Liste lesen und ändern. Den Link nicht in dieses Rep
 ## Spracheingabe
 
 Mikrofon im Eingabefeld antippen und Artikel nacheinander sagen. Die Erkennung macht der Browser, die Aufnahme kann dabei an dessen Anbieter gehen (Apple, Google). Ohne diese Funktion und immer auf iPhone und iPad (dort läuft die Erkennung nur einmal pro App-Start) hilft das Diktat der Tastatur.
+
+## Bücherregal
+
+Eigene App unter `buecher/` (Adresse der Seite plus `/buecher/`). Bücher per Strichcode, Foto oder ISBN aufnehmen, sortiert nach Genre oder Reihe, fehlende Bände blass mit Link zu Thalia und Amazon. Daten bleiben im Browser des Geräts, Sicherung über das Menü. Buchdaten kommen von der Deutschen Nationalbibliothek, Cover von Google Books und Open Library. Hier wird nichts erzeugt: Dateien direkt ändern, danach `node buecher/test.js`.
