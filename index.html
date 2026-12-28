@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Einkaufsliste ALDI Süd</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#ffcf33"><meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14121f);--ink:light-dark(#1b1533,#f5f2ff);--mute:light-dark(#5a5570,#b6b0cc);--line:light-dark(#dcd8e8,#3a3552);--soft:light-dark(#f2f0f8,#231f35);--red:light-dark(#c4212f,#ff8a8f);--field:light-dark(#fff,#1d1a2c);--acc:#ffcf33;--c:light-dark(#66708a,#a3adc6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Eine Farbe je Abteilung */
+[data-d=obst]{--c:light-dark(#1b8f45,#5fd48a)}[data-d=brot]{--c:light-dark(#b96a00,#ffb454)}[data-d=fruehstueck]{--c:light-dark(#93562a,#dda579)}[data-d=vorrat]{--c:light-dark(#d2450c,#ff9466)}[data-d=suesses]{--c:light-dark(#cf2b84,#ff85c0)}[data-d=kuehl]{--c:light-dark(#1475c4,#6fbcff)}[data-d=fleisch]{--c:light-dark(#cc2936,#ff8a8f)}[data-d=tk]{--c:light-dark(#0a8494,#56d5e4)}[data-d=getraenke]{--c:light-dark(#5f45d6,#ab9bff)}[data-d=drogerie]{--c:light-dark(#9a37b8,#dd90f3)}[data-d=haushalt]{--c:light-dark(#0c8274,#53d3c2)}
+body[data-v=angebote]{--acc:#ff7d66}body[data-v=laufweg]{--acc:#45d9ab}
+*,:before,:after{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Outfit',system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+.w{max-width:760px;margin:auto;padding-inline:18px}
+header{background:var(--acc);color:#1b1533;padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
+header .w{position:relative}
+header svg{position:absolute;right:14px;top:-14px;width:132px;height:96px}
+h1{font-size:36px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 20px;max-width:200px;line-height:1.25}
+nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
+nav a[aria-current]{background:var(--acc);color:#1b1533}
+h2{font-size:24px;line-height:1.15;margin:30px 0 10px;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:16px;padding:8px 18px;font-weight:600;background:var(--soft);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}button.x{color:var(--red)}
+input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+::placeholder{color:var(--mute);opacity:1}
+textarea{min-height:104px;resize:vertical;display:block}
+:focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
+form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}
+details{border-radius:18px;background:var(--soft);margin:10px 0 16px}summary{padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px}
+details>div{padding:0 18px 18px}details p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Weg durch die Filiale */
+.stop{position:relative;padding:0 0 18px 38px}
+.stop:before{content:'';position:absolute;left:10px;top:10px;bottom:-8px;width:4px;background:var(--c)}
+.stop:after{content:'';position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--c)}
+.stop:last-child:before{display:none}
+ul,ol{list-style:none;margin:0;padding:0}
+#list ul,.ofs{display:grid;gap:8px}
+.it,.of{background:color-mix(in srgb,var(--c) 14%,var(--bg));border-radius:18px}
+.it{display:flex;align-items:center;padding-left:14px}
+.it .c{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:14px;padding:10px 0;min-height:58px;font-weight:500;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.it.on{background:var(--soft)}
+.box{flex:none;width:30px;height:30px;border:2.5px solid var(--c);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.box svg{display:none;width:17px}.on .box{background:var(--c)}.on .box svg{display:block;stroke:var(--bg)}
+.on .c span:last-child{text-decoration:line-through;color:var(--mute)}
+.it .m{flex:none;font-size:16px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
+.it .e{flex:none;width:48px;padding:0;background:none;color:var(--mute);font-size:22px}
+.bar{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;background:light-dark(#1b1533,#3a3163);color:#fff;border-radius:24px;padding:12px 0;z-index:2;box-shadow:0 8px 28px #0006}
+.bar .w{display:flex;align-items:center;gap:10px;padding-inline:18px 12px}.bar button{padding-inline:14px;background:var(--acc);color:#1b1533}.bar b{flex:1;font-size:19px;font-weight:700;line-height:1.2}.bar b small{display:block;font-size:14px;font-weight:400;color:#d6d0ee}
+#toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
+#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+.of{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 14px;padding:13px 14px;width:100%;text-align:left;font-weight:400;align-items:center}
+.of.on{box-shadow:inset 0 0 0 2.5px var(--c)}
+.of .box{grid-row:1/3}.of .plus{display:block;stroke:var(--c)}.of.on .box .plus{display:none}
+.of b{font-size:18px;font-weight:600;line-height:1.25}.of small{color:var(--mute);font-size:15px;grid-column:2}
+.pr{grid-column:3;grid-row:1/3;text-align:right;font-size:20px;font-weight:700;color:var(--bg);background:var(--c);border-radius:12px;padding:8px 10px;line-height:1}
+.pr s{display:block;font-size:14px;font-weight:400;margin-top:5px}
+.note{color:var(--mute);font-size:15px}
+a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
+dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
+label{display:block;font-weight:600;margin:12px 0 5px}
+@media(max-width:379px){h1{font-size:32px}header svg{width:96px;height:70px;top:-6px}}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style></head><body>
+<header><div class="w"><svg viewBox="0 0 132 96" aria-hidden="true"><path d="M4 62a34 34 0 0 1 68 0z" transform="rotate(-18 38 62)" fill="#ff8a1f"/><path d="M11 62a27 27 0 0 1 54 0z" transform="rotate(-18 38 62)" fill="#ffe3a8"/><path d="M38 60V37M38 60 20 47M38 60l18-13" transform="rotate(-18 38 62)" stroke="#ff8a1f" stroke-width="3.5" stroke-linecap="round"/><circle cx="96" cy="62" r="29" fill="#e2333f"/><path d="M96 91a29 29 0 0 0 27-39 31 31 0 0 1-49 29 29 29 0 0 0 22 10z" fill="#b71f33"/><path d="M96 36c-6-8-14-8-19-5 4 6 9 8 14 8-3 4-3 8-1 11 5-2 7-6 8-10 4 4 9 6 14 4-1-6-6-9-11-9 4-3 6-7 5-12-6 1-9 6-10 13z" fill="#14804a"/></svg><h1>Einkaufsliste</h1><p id="sub">ALDI Süd, sortiert nach deinem Weg</p>
+<nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
+<main class="w">
+<section id="v-liste">
+ <form class="add" id="addform"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button class="p">Dazu</button></form>
+ <details id="imp"><summary>Mehrere Artikel auf einmal</summary><div><p>Ein Artikel pro Zeile, getippt oder eingefügt.</p><textarea id="paste" aria-label="Mehrere Artikel, einer pro Zeile" placeholder="Milch&#10;Brot&#10;Bananen"></textarea><div class="row"><button class="p" id="take">Übernehmen</button></div></div></details>
+ <p class="note" id="sync" role="status"></p>
+ <div id="list"></div>
+</section>
+<section id="v-angebote" hidden>
+ <h2>Angebote dieser Woche</h2><input id="q" type="search" aria-label="Angebote durchsuchen" placeholder="Angebote durchsuchen"><p class="note" id="ohint">Antippen setzt ein Angebot auf deine Liste, nochmal antippen nimmt es herunter.</p><div id="offers"></div>
+</section>
+<section id="v-laufweg" hidden>
+ <h2>Dein Laufweg</h2><p id="learned"></p><div id="route"></div><button class="x" id="reset">Laufweg zurücksetzen</button>
+ <h2>Gemeinsam nutzen</h2>
+ <div id="shoff"><p>Verbinde eine eigene kostenlose Firebase-Datenbank, dann teilst du die Liste per Link. Ohne Verbindung bleibt alles auf diesem Gerät.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
+ <div id="shon" hidden><p>Diese Liste ist gemeinsam. Wer den Link hat, kann sie lesen und ändern.</p><div class="row"><button class="p" id="shlink">Link teilen</button><button class="x" id="shend">Verknüpfung lösen</button></div></div>
+ <p class="note" id="shmsg" role="status"></p>
+</section></main>
+<div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish">Einkauf beenden</button></div></div>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<dialog id="dlg"><h3>Artikel bearbeiten</h3><label for="en">Name</label><input id="en" maxlength="120"><label for="ed">Abteilung</label><select id="ed"></select><label for="epr">Preis pro Packung in €</label><input id="epr" inputmode="decimal" autocomplete="off"><p class="note" id="eh">Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.</p><div class="row"><button class="p" id="es">Sichern</button><button id="ec">Abbrechen</button><button class="x" id="ex">Löschen</button></div></dialog>
+<script>const OFFERS=[{"from":"2026-12-28","to":"2027-01-03","fetched":"2026-12-28","items":[{"name":"ORIGINAL WAGNER Piccolinis Salami 1,2 kg","info":"1,2 kg (6,08 €/1 kg)","price":7.29},{"name":"Linie Aquavit 0,7 l","info":"700 ml (18,56 €/1 l)","price":12.99},{"name":"Asbach Uralt 0,7 l","info":"700 ml (14,27 €/1 l)","price":9.99},{"name":"MEINE METZGEREI Pulled Pork 550 g","info":"550 g (9,07 €/1 kg)","price":4.99},{"name":"CUCINA Salame Milano 150 g","info":"150 g (11,93 €/1 kg)","price":1.79},{"name":"MEINE METZGEREI Rinder Entrecôte-Braten ca. 1 kg","info":"circa 1 kg/Stück (17,99 €/1 kg)","price":17.99},{"name":"ZOTT Monte Mega 400 g","info":"400 g (3,73 €/1 kg)","price":1.49},{"name":"Passoa Passionsfruchtlikör 0,7 l","info":"700 ml (14,27 €/1 l)","price":9.99},{"name":"· FAIR&GUT · Rinder-Hackfleisch XXL 1 kg","info":"1 kg (8,99 €/1 kg)","price":8.99},{"name":"LANDLIEBE Landkäse Sanft-Aromatisch 150 g","info":"150 g (9,27 €/1 kg)","price":1.39},{"name":"LANDLIEBE Landkäse Sahnig-Mild 150 g","info":"150 g (9,27 €/1 kg)","price":1.39},{"name":"Koskenkorva Vodka 0,7 l","info":"700 ml (17,13 €/1 l)","price":11.99},{"name":"GARDENLINE Topfrose Weiß","info":"","price":1.99},{"name":"GARDENLINE Anzuchtset Glücksklee","info":"","price":0.99},{"name":"GARDENLINE Kalanchoe","info":"","price":1.99},{"name":"GARDENLINE Glücksklee in Keramiktopf","info":"","price":3.49},{"name":"Asbach Cola 330 ml","info":"330 ml (6,03 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"CASALUX Orientierungsleuchte","info":"","price":4.99},{"name":"LE RUSTIQUE Raclette-Käse 400 g","info":"400 g (9,98 €/1 kg)","price":3.99},{"name":"Mallorange Orangenlikör 500 ml","info":"500 ml (17,98 €/1 l)","price":8.99},{"name":"XUXU Xoxo 250 ml","info":"250 ml (7,96 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"Butter Genuss 250 g","info":"250 g (3,96 €/1 kg)","price":0.99},{"name":"BRESSO Feine Häppchen 100 g","info":"100 g (19,90 €/1 kg)","price":1.99},{"name":"GARDENLINE Kalanchoe","info":"","price":1.79},{"name":"Jim Beam 0,7 l, Honey","info":"700 ml (15,70 €/1 l)","price":10.99},{"name":"Jim Beam 0,7 l, White","info":"700 ml (15,70 €/1 l)","price":10.99},{"name":"Jim Beam 0,7 l, Black Cherry","info":"700 ml (15,70 €/1 l)","price":10.99},{"name":"Jim Beam 0,7 l, Pineapple","info":"700 ml (15,70 €/1 l)","price":10.99},{"name":"LE GUSTO Mini-Brötchen 250 g, Natur","info":"250 g (5,56 €/1 kg)","price":1.39},{"name":"LE GUSTO Mini-Brötchen 250 g, Käse","info":"250 g (5,56 €/1 kg)","price":1.39},{"name":"LE GUSTO Mini-Brötchen 250 g, Röstzwiebel","info":"250 g (5,56 €/1 kg)","price":1.39},{"name":"FEINKOST POPP Brotaufstrich 250 g, Ei","info":"250 g (7,56 €/1 kg)","price":1.89},{"name":"FEINKOST POPP Brotaufstrich 250 g, Seelachs","info":"250 g (7,56 €/1 kg)","price":1.89},{"name":"FEINKOST POPP Brotaufstrich 250 g, Ei-Bacon","info":"250 g (7,56 €/1 kg)","price":1.89},{"name":"FEINKOST POPP Brotaufstrich 250 g, Fleischsalat","info":"250 g (7,56 €/1 kg)","price":1.89},{"name":"MÜLLER Froop 150 g, Erdbeere","info":"150 g (2,60 €/1 kg)","price":0.39},{"name":"MÜLLER Froop 150 g, Himbeere","info":"150 g (2,60 €/1 kg)","price":0.39},{"name":"MÜLLER Froop 150 g, Pfirsich-Maracuja","info":"150 g (2,60 €/1 kg)","price":0.39},{"name":"MÜLLER Froop 150 g, Zitrone","info":"150 g (2,60 €/1 kg)","price":0.39},{"name":"BUKO Frischkäse 300 g, Gartenkräuter","info":"300 g (4,97 €/1 kg)","price":1.49},{"name":"BUKO Frischkäse 300 g, Sahnig","info":"300 g (4,97 €/1 kg)","price":1.49},{"name":"BUKO Frischkäse 300 g, Leicht","info":"300 g (4,97 €/1 kg)","price":1.49},{"name":"BUKO Frischkäse 300 g, Indian Curry","info":"300 g (4,97 €/1 kg)","price":1.49},{"name":"MEGGLE Baguette 160 g, Kräuterbutter","info":"160 g (6,19 €/1 kg)","price":0.99},{"name":"MEGGLE Baguette 160 g, Knoblauchbutter","info":"160 g (6,19 €/1 kg)","price":0.99},{"name":"LORENZ Saltletts, Pausen Cracker 100 g","info":"100 g (14,90 €/1 kg)","price":1.49},{"name":"LORENZ Saltletts, Laugen Cracker 150 g","info":"150 g (9,93 €/1 kg)","price":1.49},{"name":"LORENZ Saltletts, Honey Mustard 130 g","info":"130 g (11,46 €/1 kg)","price":1.49},{"name":"LORENZ Saltletts, Jalapeño Cheese 130 g","info":"130 g (11,46 €/1 kg)","price":1.49},{"name":"LORENZ Saltletts, Sour Cream & Onion 130 g","info":"130 g (11,46 €/1 kg)","price":1.49},{"name":"Jim Beam 330 ml, Cola","info":"330 ml (6,03 €/1 l)","price":1.99},{"name":"Jim Beam 330 ml, Cola Zero","info":"330 ml (6,03 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"DR. BECKMANN Fleckenspray 250 ml","info":"250 ml (5,96 €/1 l)","price":1.49},{"name":"HEINZ Ketchup 1,17 l","info":"1,17 l (2,56 €/1 l)","price":2.99},{"name":"HEINZ Mayonnaise 800 ml","info":"800 ml (3,74 €/1 l)","price":2.99},{"name":"MESSMER Tee, Kamille","info":"75 g (33,20 €/1 kg)","price":2.49},{"name":"MESSMER Tee, Pfefferminze","info":"112,5 g (22,13 €/1 kg)","price":2.49},{"name":"MESSMER Tee, Fenchel-Anis","info":"100 g (24,90 €/1 kg)","price":2.49},{"name":"STORCK Lachgummi, Flaschies 200 g","info":"200 g (4,95 €/1 kg)","price":0.99},{"name":"STORCK Lachgummi, Sauer 250 g","info":"250 g (3,96 €/1 kg)","price":0.99},{"name":"STORCK Lachgummi, Funfari 225 g","info":"225 g (4,40 €/1 kg)","price":0.99},{"name":"STORCK Lachgummi, Fluffies Joghurt 200 g","info":"200 g (4,95 €/1 kg)","price":0.99},{"name":"STORCK Lachgummi, Frutivity Yoghurt 200 g","info":"200 g (4,95 €/1 kg)","price":0.99},{"name":"OPTI HOME Einmalhandschuhe, S","info":"","price":2.49},{"name":"MÜLLER Ayran 500 g","info":"500 g (1,54 €/1 kg) + 0,25 € Pfand EINWEG","price":0.77},{"name":"MÜLLER Kefir 500 g","info":"500 g (1,54 €/1 kg) + 0,25 € Pfand EINWEG","price":0.77},{"name":"PITÚ 330 ml, Caipirinha","info":"330 ml (6,03 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"PITÚ 330 ml, Passionfruit-Caipirinha","info":"330 ml (6,03 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"PITÚ 330 ml, Mojito","info":"330 ml (6,03 €/1 l) + 0,25 € Pfand EINWEG","price":1.99},{"name":"GOLDEN SEAFOOD Garnelen Sortiment 400 g, Knoblauch-Kräuter","info":"400 g (12,48 €/1 kg)","price":4.99},{"name":"GOLDEN SEAFOOD Garnelen Sortiment 400 g, Knoblauch-Chili","info":"400 g (12,48 €/1 kg)","price":4.99},{"name":"FUNNY FRISCH Snack-Spezialitäten 90 g, Jumpys Paprika","info":"90 g (10,56 €/1 kg)","price":0.95},{"name":"FUNNY FRISCH Snack-Spezialitäten 120 g, Frit-Sticks Paprika","info":"120 g (7,92 €/1 kg)","price":0.95},{"name":"FUNNY FRISCH Snack-Spezialitäten 90 g, Hula Hoops Ringli Original","info":"90 g (10,56 €/1 kg)","price":0.95},{"name":"FUNNY FRISCH Snack-Spezialitäten 90 g, Hula Hoops Sweet Spicy Curry","info":"90 g (10,56 €/1 kg)","price":0.95},{"name":"BIENVENIDO MEXIKO! Soft Tacos 300 g, Weizen","info":"300 g (3,97 €/1 kg)","price":1.19},{"name":"BIENVENIDO MEXIKO! Soft Tacos 300 g, Weizen-Mais","info":"300 g (3,97 €/1 kg)","price":1.19},{"name":"Underberg 240 ml, Original","info":"240 ml (33,29 €/1 l)","price":7.99},{"name":"Underberg 240 ml, Espresso Herbtini","info":"240 ml (33,29 €/1 l)","price":7.99},{"name":"WEIHENSTEPHAN Cremig & Quarkig 500 g, Pfirsich-Maracuja","info":"500 g (3,38 €/1 kg)","price":1.69},{"name":"WEIHENSTEPHAN Cremig & Quarkig 500 g, Vanille","info":"500 g (3,38 €/1 kg)","price":1.69},{"name":"WEIHENSTEPHAN Cremig & Quarkig 500 g, Erdbeere","info":"500 g (3,38 €/1 kg)","price":1.69},{"name":"WEIHENSTEPHAN Cremig & Quarkig 500 g, Himbeere","info":"500 g (3,38 €/1 kg)","price":1.69},{"name":"ZOTT Monte Mega 400 g, White","info":"400 g (3,73 €/1 kg)","price":1.49},{"name":"MEGGLE Baguette 160 g, Chili-Cheese","info":"160 g (6,19 €/1 kg)","price":0.99},{"name":"MEGGLE Baguette 160 g, Rustikal","info":"160 g (6,19 €/1 kg)","price":0.99},{"name":"PERWOLL Waschmittel XXL, Flüssig Color","info":"80 WL (0,16 €/1 WL)","price":12.99},{"name":"DEVELEY Foodtrip-Sauce 300 ml, Kebab","info":"300 ml (7,30 €/1 l)","price":2.19},{"name":"DEVELEY Foodtrip-Sauce 300 ml, Sriracha Mayo","info":"300 ml (7,30 €/1 l)","price":2.19},{"name":"DEVELEY Foodtrip-Sauce 300 ml, Sweet Chili","info":"300 ml (7,30 €/1 l)","price":2.19},{"name":"DEVELEY Foodtrip-Sauce 300 ml, Chili Cheese","info":"300 ml (7,30 €/1 l)","price":2.19},{"name":"FUNNY FRISCH Intense Chips 110 g, Saftige Paprika","info":"110 g (10,82 €/1 kg)","price":1.19},{"name":"FUNNY FRISCH Intense Chips 110 g, Süß Würzig Curry","info":"110 g (10,82 €/1 kg)","price":1.19},{"name":"Lesehilfe Ultra Slim, Rechteckig, Grau, 1.5","info":"","price":2.99},{"name":"Lesehilfe Ultra Slim, Rund, Silber, 1.5","info":"","price":2.99},{"name":"CROFTON Tiefkühldosen-Set, 3er-Set","info":"","price":2.99},{"name":"HOME CREATION Aufbewahrungsboxen, 4er-Set","info":"","price":3.99},{"name":"NOVITESSE Supersoft-Spannbetttuch, Dunkelgrau","info":"","price":12.99},{"name":"NOVITESSE Supersoft-Spannbetttuch, Dunkelgrau","info":"","price":7.99},{"name":"NOVITESSE Badematte, Grau","info":"","price":4.99},{"name":"UP2FASHION EXCLUSIVE Lammfell-Boots, Dunkelbraun, 37","info":"","price":24.99},{"name":"HOME CREATION Aufbewahrungsbox, Blau","info":"","price":6.99},{"name":"HOME CREATION Bürstenmatte, Zuhause","info":"","price":5.99},{"name":"BRESSER Wetterstation mit Außensensor, Weiß","info":"","price":7.99},{"name":"HOME CREATION Bambus Pfandflaschenbehälter, Schwarz","info":"","price":12.99},{"name":"GARDENLINE Hyazinthe gewachst, Silber","info":"","price":1.89},{"name":"GARDENLINE Kalanchoe im Würfeltopf, Silber","info":"","price":3.49},{"name":"GARDENLINE Glücksklee im Sektkühler, Silber","info":"","price":2.49},{"name":"GARDENLINE Glücksklee Schornsteinfeger, Silber","info":"","price":2.49},{"name":"BABYBEL Mini Babybel 200 g, Original","info":"200 g (13,45 €/1 kg)","price":2.69},{"name":"Jartails Pina Colada 120 ml","info":"120 ml (24,92 €/1 l)","price":2.99},{"name":"Jartails Pornstar Martini 120 ml","info":"120 ml (24,92 €/1 l)","price":2.99},{"name":"DORITOS Nachos, Cheese 132 g","info":"","price":0.99},{"name":"DORITOS Nachos, Mexican Taco 132 g","info":"","price":0.99},{"name":"DORITOS Nachos, Sweet Chili 132 g","info":"","price":0.99},{"name":"ELEPHANT Twisted Pretzels-Sticks 180 g, Salt & Honey","info":"180 g (8,28 €/1 kg)","price":1.49},{"name":"ELEPHANT Twisted Pretzels-Sticks 180 g, Olive & Rosmarin","info":"180 g (8,28 €/1 kg)","price":1.49},{"name":"PIZZ‘AH High Protein Pizza, BBQ Meat Lovers 400 g","info":"400 g (9,98 €/1 kg)","price":3.99},{"name":"PIZZ‘AH High Protein Pizza, Cheese & Herbs 380 g","info":"380 g (10,50 €/1 kg)","price":3.99},{"name":"PIZZ‘AH High Protein Pizza, Chicken & Pesto 400 g","info":"400 g (9,98 €/1 kg)","price":3.99},{"name":"WC Frisch Kraft-Aktiv 4 x 50 g, Tropische Tugenden","info":"4 je (1,12 €/1 je)","price":4.49},{"name":"WC FRISCH Selbst-Aktiv 4 x 50 g, Beere","info":"4 je (1,47 €/1 je)","price":5.89},{"name":"GARDENLINE Zwiebelpflanzen, Tete a Tete","info":"","price":1.99},{"name":"GARDENLINE Grünpflanzen, Chlorophytum","info":"","price":2.49}]},{"from":"2026-12-29","to":"2027-01-03","fetched":"2026-12-28","items":[{"name":"WECO Systemfeuerwerk „Euphorica“","info":"","price":129.0},{"name":"WECO Batterie „Parzival“","info":"","price":9.99},{"name":"WECO Batterie „Poison“","info":"","price":3.99},{"name":"WECO Single-Shots „Double Power“","info":"","price":3.99},{"name":"WECO Batterie „Heavy Metal Reloaded“","info":"","price":18.99},{"name":"WECO System-Feuerwerk „Sky of Diamonds“","info":"","price":79.99},{"name":"WECO Batterie „Rowdy“","info":"","price":27.99},{"name":"WECO Fontänen-Batterie „Hornito“","info":"","price":3.99},{"name":"WECO Raketensortiment „Ivanhoe“ und „Viel Glück“","info":"","price":12.99},{"name":"WECO System-Feuerwerk „Valhalla“","info":"","price":29.99},{"name":"WECO Jugendfeuerwerk „Schatzinsel“","info":"","price":4.99},{"name":"WECO Batterie „Skyblaze“","info":"","price":12.99},{"name":"WECO Familien-Sortiment „Rainbow Fantasy“","info":"","price":12.99},{"name":"WECO Raketen-Sortiment „Nighthawk“","info":"","price":19.99},{"name":"WECO Familien-Sortiment „Camelot“","info":"","price":19.99},{"name":"WECO Batterie „Beast“","info":"","price":2.99},{"name":"WECO Batterie „Hot Rock“","info":"","price":1.99},{"name":"WECO Batterie „Cyborg“","info":"","price":8.99},{"name":"WECO System-Feuerwerk „Time Machine“","info":"","price":39.99},{"name":"WECO Batterie „Hyperion“","info":"","price":19.99},{"name":"WECO System-Feuerwerk „Midnight Hunter“","info":"","price":19.99},{"name":"WECO Batterie „Plasma Pulse“","info":"","price":12.99},{"name":"WECO Batterie „Wonderland“","info":"","price":16.99},{"name":"WECO Batterie „Golden Phoenix“","info":"","price":19.99},{"name":"WECO Batterie „Power Circus“","info":"","price":21.99},{"name":"WECO Fontänen-Batterie „Colour Beast“","info":"","price":3.99},{"name":"WECO Batterie „Tristan“","info":"","price":7.99},{"name":"WECO Riesen-Wunderkerzen „Maxi Star“","info":"","price":2.99},{"name":"WECO Vulkan „Magma Monster“ oder „Spucki“, Goldvulkan","info":"","price":6.99}]},{"from":"2027-01-02","to":"2027-01-03","fetched":"2026-12-28","items":[{"name":"CASALUX Textile Stehleuchte, Weiß/Weiß","info":"","price":8.99},{"name":"CASALUX Textile Tischleuchte, Klassisch, Schwarz","info":"","price":4.99}]}];
+// Ersetzt die Claude-Datenbank: lokal im Browser oder gemeinsam über eine eigene Firebase Realtime Database (REST).
+{
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const OKCONF=/^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)~[A-Za-z0-9_-]{20,64}$/;
+const root=c=>{const[h,k]=c.split('~');return `https://${h}/lists/${k}`};
+const subs=[];let T=LS.get('ek-tree')||{},conf=LS.get('ek-conf'),ready=false,es;
+if(!OKCONF.test(conf||''))conf=null;
+const emit=()=>{for(const[c,f]of subs)if(c!=='offers')f({docs:Object.keys(T).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>T[k]})),metadata:{fromCache:false}})};
+// Dokumente als JSON-Text speichern: Firebase verbietet . # $ [ ] / in Schlüsseln und verwirft null
+const send=async(c,k,v)=>{const r=await fetch(`${root(c)}/${k}.json`,v===null?{method:'DELETE'}:{method:'PUT',body:JSON.stringify(JSON.stringify(v))});if(!r.ok)throw Error('HTTP '+r.status)};
+function apply(path,data){
+  const p=path.split('/').filter(Boolean),put=(k,v)=>{if(v==null)delete T[k];else try{T[k]=JSON.parse(v)}catch{}};
+  if(!p.length)T={};else if(p.length===1)for(const k in T)if(k.startsWith(p[0]+'/'))delete T[k];
+  if(p.length===2)put(p.join('/'),data);
+  else for(const[a,b]of Object.entries(p.length?{[p[0]]:data||{}}:data||{}))for(const[i,v]of Object.entries(b||{}))put(a+'/'+i,v);
+}
+function listen(){
+  es?.close();es=new EventSource(root(conf)+'.json');
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);apply(m.path,m.data);ready=true;emit()});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const[k,v]of Object.entries(m.data||{}))apply(m.path+'/'+k,v);emit()});
+  es.onerror=()=>subs.forEach(([,,err])=>err?.());
+}
+const setT=(k,v)=>{const n={...T};if(v===null)delete n[k];else n[k]=v;if(!conf)LS.set('ek-tree',n);T=n;emit()};
+const db={
+  doc:k=>({set:async v=>{if(conf)await send(conf,k,v);setT(k,v)},delete:async()=>{if(conf)await send(conf,k,null);setT(k,null)}}),
+  collection:c=>({onSnapshot(f,err){
+    if(c==='offers'){const s=l=>f({docs:l.map(o=>({data:()=>o})),metadata:{}});s(OFFERS);
+      fetch('angebote.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(s).catch(()=>{});return}
+    subs.push([c,f,err]);if(!conf||ready)emit()}})
+};
+window.claude={use:async n=>n==='db'?db:null};
+// Beitritt und Wechsel: erst hochladen, dann umschalten, damit nichts verloren geht
+async function move(c,keep){
+  const all={...T};for(const[k,v]of Object.entries(LS.get('ek-pend')||{}))if(v===null)delete all[k];else all[k]=v;
+  for(const k in all)if(keep(k))await send(c,k,all[k]);
+  LS.set('ek-conf',c);LS.set('ek-pend',{});LS.set('ek-base',{});localStorage.removeItem('ek-tree');
+}
+const linked=location.hash.slice(1).split('~').slice(1).join('~');
+window.webReady=(async()=>{
+  if(linked&&linked!==conf&&OKCONF.test(linked)){
+    const mine=Object.keys(T).some(k=>k.startsWith('items/'))||conf;
+    if(!mine||confirm(conf?'Zu dieser anderen gemeinsamen Liste wechseln?':'Der gemeinsamen Liste beitreten? Deine Artikel kommen mit auf die Liste.'))
+      try{await move(linked,k=>!conf&&k.startsWith('items/'));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
+  }
+  if(conf){listen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&es.readyState===2)listen()})}
+  // Verknüpfung in der Adresse halten: iOS übernimmt sie so in das Home-Bildschirm-Symbol
+  for(const a of document.querySelectorAll('nav a')){const v=a.hash.slice(1).split('~')[0];a.hash=v+(conf?'~'+conf:'')}
+  history.replaceState(null,'','#'+(location.hash.slice(1).split('~')[0]||'liste')+(conf?'~'+conf:''));
+  const $=i=>document.getElementById(i),msg=t=>$('shmsg').textContent=t;
+  $('shoff').hidden=!!conf;$('shon').hidden=!conf;
+  $('shgo').onclick=async()=>{
+    const h=$('shurl').value.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/.*$/,'');
+    const c=h+'~'+btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_');
+    if(!OKCONF.test(c))return msg('Das ist keine Firebase-Datenbank-Adresse. Sie endet auf firebasedatabase.app oder firebaseio.com.');
+    msg('Verbinde …');
+    try{await send(c,'state/ping',{t:Date.now()});await move(c,()=>true)}catch{return msg('Keine Verbindung. Adresse und Datenbank-Regeln prüfen.')}
+    location.hash='laufweg~'+c;location.reload()};
+  $('shlink').onclick=async()=>{const url=location.href.split('#')[0]+'#liste~'+conf;
+    try{if(navigator.share)await navigator.share({title:'Einkaufsliste',url});else{await navigator.clipboard.writeText(url);msg('Link kopiert.')}}catch(e){if(e.name!=='AbortError')msg(url)}};
+  $('shend').onclick=()=>{if(!ready)return msg('Erst verbinden lassen, sonst fehlen Artikel.');if(!confirm('Verknüpfung auf diesem Gerät lösen? Eine Kopie der Liste bleibt hier.'))return;
+    LS.set('ek-tree',T);localStorage.removeItem('ek-conf');LS.set('ek-base',{});location.hash='laufweg';location.reload()};
+  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+<script>{
+// Abteilungen in der Start-Reihenfolge (Annahme, kein offizieller Lageplan)
+const DEPTS = [
+  ['obst','Obst & Gemüse','apfel äpfel birne banane orange mandarine clementine zitrone limette traube weintrauben erdbeere erdbeeren himbeere himbeeren heidelbeeren beeren kiwi mango ananas melone avocado pfirsich nektarine pflaumen tomate tomaten gurke paprika salat rucola spinat zwiebel zwiebeln knoblauch kartoffel kartoffeln möhre möhren karotte karotten brokkoli blumenkohl kohl lauch porree sellerie zucchini aubergine kürbis pilze champignons radieschen ingwer spargel obst gemüse petersilie basilikum schnittlauch kräuter blumen süßkartoffel süßkartoffeln fenchel rosenkohl'],
+  ['brot','Brot & Backwaren','brot brötchen toast toastbrot baguette brezel brezeln croissant croissants kuchen wraps tortillas knäckebrot laugenstange semmel semmeln zwieback aufbackbrötchen fladenbrot'],
+  ['fruehstueck','Frühstück & Kaffee','müsli cornflakes haferflocken marmelade konfitüre honig nutella nusscreme erdnussbutter kaffee kaffeebohnen espresso kaffeepads kaffeekapseln tee kräutertee früchtetee schwarztee grüntee kakao kaffeefilter'],
+  ['vorrat','Vorrat & Konserven','nudeln spaghetti penne fusilli reis milchreis mehl zucker salz pfeffer gewürz gewürze essig öl olivenöl rapsöl sonnenblumenöl tomatenmark passierte+tomaten gehackte+tomaten dosentomaten stückige+tomaten mais kichererbsen linsen bohnen kidneybohnen thunfisch ketchup senf mayonnaise mayo soße sauce sojasoße pesto brühe gemüsebrühe suppe backpulver hefe vanillezucker puddingpulver couscous bulgur oliven konserven grieß paniermehl semmelbrösel gewürzgurken kokosmilch apfelmus speisestärke lasagneplatten'],
+  ['suesses','Süßes & Snacks','schokolade chips kartoffelchips flips gummibärchen kekse keks bonbons nüsse erdnüsse mandeln cashews cashewkerne studentenfutter salzstangen cracker riegel müsliriegel popcorn kaugummi süßigkeiten lebkuchen pralinen waffeln rosinen reiswaffeln'],
+  ['kuehl','Kühlregal','milch hafermilch butter margarine joghurt jogurt quark käse frischkäse mozzarella feta parmesan gouda sahne schmand crème+fraîche creme+fraiche saure+sahne skyr ei eier pudding buttermilch kefir tofu hummus pizzateig blätterteig tortellini gnocchi schlagsahne körniger+frischkäse kräuterquark kräuterbutter reibekäse'],
+  ['fleisch','Fleisch, Wurst & Fisch','fleisch hackfleisch hack hähnchen hähnchenbrust hähnchenbrustfilet pute putenbrust steak schnitzel gulasch rind schwein wurst würstchen bratwurst salami schinken aufschnitt leberwurst speck lachs fisch räucherlachs garnelen kassler leberkäse fleischwurst mett'],
+  ['tk','Tiefkühl','eis eiscreme speiseeis pizza tiefkühlpizza pommes fischstäbchen rahmspinat eiswürfel kroketten rösti tiefkühlgemüse'],
+  ['getraenke','Getränke','wasser mineralwasser sprudel saft apfelsaft orangensaft schorle apfelschorle cola limo limonade eistee bier radler wein weißwein rotwein sekt energy sirup rum wodka gin whisky glühwein'],
+  ['drogerie','Drogerie & Baby','shampoo duschgel seife zahnpasta zahnbürste zahnbürsten deo creme sonnencreme handcreme rasierer wattestäbchen wattepads tampons binden windeln feuchttücher pflaster taschentücher babybrei mundspülung haarspray'],
+  ['haushalt','Haushalt & Tier','toilettenpapier klopapier küchenrolle küchenpapier spülmittel spülmaschinentabs spültabs waschmittel weichspüler reiniger putzmittel müllbeutel müllsäcke schwamm schwämme alufolie frischhaltefolie backpapier gefrierbeutel servietten batterien glühbirne glühbirnen kerzen katzenfutter hundefutter katzenstreu entkalker klarspüler'],
+  ['sonst','Aktionsware & Sonstiges','']
+];
+const DEFAULT = DEPTS.map(d => d[0]);
+const KEYS = DEPTS.flatMap(([id,,w]) => w.split(' ').filter(Boolean).map(k => [k.replaceAll('+',' '), id]));
+const norm = s => s.toLowerCase().replace(/\s+/g,' ').trim();
+const core = s => norm(norm(s).replace(/^\d+([.,]\d+)?\s*(x|kg|g|ml|l|stk|stück|packungen|packung|pck|dosen|dose|flaschen|flasche|becher|bund|kisten|kiste)?\.?\s+/,'').replace(/\s*\(.*?\)/g,''));
+
+// Deutsche Komposita: das hinterste Wort entscheidet (Apfelsaft = Getränk), sonst der längste Treffer
+function classify(name, words = {}) {
+  const n = core(name);
+  if (words[n]) return words[n];
+  if (/(^|\s)tk(\s|-|$)|tiefk|tiefgek/.test(n)) return 'tk';
+  return keyOf(n)?.[1] ?? 'sonst';
+}
+function keyOf(n) {
+  const t = n.split(/ mit | für | ohne | aus /)[0];
+  let best = null;
+  for (const e of KEYS) {
+    const k = e[0], i = t.lastIndexOf(k);
+    if (i < 0) continue;
+    if (k.length <= 3 && !t.split(/[^a-zäöüßéèî]+/).includes(k)) continue;
+    const end = i + k.length;
+    if (!best || end > best[0] || (end === best[0] && k.length > best[1])) best = [end, k.length, e];
+  }
+  return best?.[2];
+}
+function parse(text) {
+  const seen = new Set();
+  return text.split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•◦–]\s*)?(?:\[[ xX]?\]\s*)?/,'').trim().slice(0,120))
+    .filter(l => l && !seen.has(norm(l)) && seen.add(norm(l)));
+}
+// wins['a>b'] = wie oft a vor b besucht wurde; ältere Einkäufe verlieren an Gewicht
+function learn(wins, visited) {
+  const out = {};
+  for (const [k,v] of Object.entries(wins)) if (v*.7 > .05) out[k] = v*.7;
+  visited.forEach((a,i) => visited.slice(i+1).forEach(b => { const k = a+'>'+b; out[k] = (out[k]||0)+1; }));
+  return out;
+}
+// Exakt die Reihenfolge mit den wenigsten Widersprüchen (dynamisch über Teilmengen, 2^12).
+// Die Startreihenfolge entscheidet nur, wo noch nichts gelernt ist.
+let memoKey, memoOrder;
+function orderOf(wins = {}) {
+  const key = JSON.stringify(wins);
+  if (key === memoKey) return memoOrder;
+  const n = DEFAULT.length, full = 1<<n;
+  const bad = DEFAULT.map((a,i) => DEFAULT.map((b,j) => (wins[b+'>'+a]||0) + (j<i ? .001 : 0)));
+  const cost = new Float64Array(full).fill(Infinity), last = new Int8Array(full); cost[0] = 0;
+  for (let m=0; m<full; m++) for (let i=0; i<n; i++) if (!(m>>i&1)) {
+    let c = cost[m];
+    for (let j=0; j<n; j++) if (j!==i && !(m>>j&1)) c += bad[i][j];
+    if (c < cost[m|1<<i] - 1e-9) { cost[m|1<<i] = c; last[m|1<<i] = i; }
+  }
+  const o = [];
+  for (let m=full-1; m; m ^= 1<<last[m]) o.unshift(DEFAULT[last[m]]);
+  memoKey = key;
+  return memoOrder = o;
+}
+function tripOf(items) {
+  const c = items.filter(i => i.at).sort((a,b) => a.at-b.at);
+  return { visited: [...new Set(c.map(i => i.dept))].filter(d => d !== 'sonst'), ms: c.length ? c.at(-1).at - c[0].at : 0 };
+}
+// Angebotsnamen: Sorte nach dem Komma ignorieren (Froop, Erdbeere), Marken und Sonderfälle zuerst
+const OFFER = [
+  ['sonst',/gardenline|weco|casalux|home creation|crofton|novitesse|up2fashion/],
+  ['tk',/piccolinis|pizza/],
+  ['getraenke',/likör|vodka|asbach|aquavit|jim beam|pitú|passoa|xuxu|underberg|martini|colada/],
+  ['kuehl',/froop|monte|babybel|bresso|brotaufstrich|quarkig|ayran|käse/],
+  ['suesses',/lachgummi|saltletts|nachos|funny frisch|pretzels/],
+  ['fleisch',/pulled pork|salame|braten/],['vorrat',/tacos/],['haushalt',/wc[ -]?frisch|fleckenspray|einmalhandschuhe/]
+];
+function offerDept(name, words = {}) {
+  if (words[core(name)]) return words[core(name)];
+  const head = norm(name).split(/,\s/)[0];
+  return OFFER.find(([,r]) => r.test(head))?.[0] ?? classify(head, words);
+}
+
+// Richtpreise je Stichwort in Euro, Stand 28.12.2026: meist Eigenmarken von aldi-sued.de;
+// frisches Obst/Gemüse und wenige online nicht gelistete Artikel sind geschätzt
+const PRICE = {"apfel": 1.99, "äpfel": 1.99, "birne": 1.99, "orange": 1.99, "clementine": 1.99, "weintrauben": 1.99, "traube": 1.99, "nektarine": 1.99, "pfirsich": 1.99, "pflaumen": 1.99, "tomate": 1.99, "tomaten": 1.99, "kartoffel": 1.99, "kartoffeln": 1.99, "paprika": 1.99, "salat": 1.99, "obst": 1.99, "gemüse": 1.99, "aubergine": 1.99, "zucchini": 1.99, "lauch": 1.99, "porree": 1.99, "brokkoli": 1.99, "blumenkohl": 1.99, "pilze": 1.99, "champignons": 1.99, "kürbis": 1.99, "fenchel": 1.99, "melone": 1.99, "süßkartoffel": 1.99, "süßkartoffeln": 1.99, "rosenkohl": 1.99, "banane": 1.49, "mandarine": 1.49, "zitrone": 1.49, "knoblauch": 1.49, "zwiebel": 1.49, "zwiebeln": 1.49, "kohl": 1.49, "sellerie": 1.49, "ananas": 1.49, "ingwer": 1.49, "spinat": 1.49, "rucola": 1.49, "karotte": 1.49, "karotten": 1.49, "möhre": 1.49, "möhren": 1.49, "erdbeere": 2.49, "erdbeeren": 2.49, "himbeere": 2.49, "himbeeren": 2.49, "heidelbeeren": 2.49, "beeren": 2.49, "gurke": 0.79, "limette": 0.79, "radieschen": 0.79, "kiwi": 0.79, "petersilie": 0.79, "schnittlauch": 0.79, "mango": 0.99, "avocado": 0.99, "basilikum": 0.99, "kräuter": 0.99, "spargel": 3.99, "blumen": 3.99, "brot": 1.19, "baguette": 1.19, "fladenbrot": 1.19, "brötchen": 0.99, "toast": 0.99, "toastbrot": 0.99, "aufbackbrötchen": 0.99, "zwieback": 0.99, "semmel": 0.99, "semmeln": 0.99, "brezel": 0.39, "laugenstange": 0.39, "brezeln": 0.89, "croissant": 0.49, "croissants": 1.29, "knäckebrot": 1.29, "kuchen": 1.89, "wraps": 1.59, "tortillas": 1.59, "müsli": 1.69, "cornflakes": 1.29, "marmelade": 1.29, "konfitüre": 1.29, "haferflocken": 0.85, "honig": 2.49, "nutella": 3.99, "nusscreme": 1.7, "erdnussbutter": 1.7, "kaffee": 4.99, "kaffeebohnen": 7.99, "espresso": 3.79, "kaffeekapseln": 3.79, "kaffeepads": 2.39, "tee": 0.99, "schwarztee": 0.99, "grüntee": 0.99, "früchtetee": 0.99, "kräutertee": 1.19, "kakao": 2.49, "kaffeefilter": 0.95, "backpapier": 0.95, "nudeln": 0.59, "penne": 0.59, "fusilli": 0.59, "spaghetti": 0.59, "mehl": 0.59, "reis": 1.39, "milchreis": 0.39, "vanillezucker": 0.39, "zucker": 0.99, "gewürz": 0.99, "gewürze": 0.99, "lasagneplatten": 0.99, "puddingpulver": 0.99, "couscous": 0.99, "bulgur": 0.99, "bohnen": 0.99, "gemüsebrühe": 0.99, "brühe": 0.99, "grieß": 0.99, "dosentomaten": 0.99, "salz": 0.39, "pfeffer": 0.85, "mais": 0.85, "essig": 1.29, "sonnenblumenöl": 1.29, "thunfisch": 1.29, "linsen": 1.29, "rapsöl": 1.39, "öl": 1.39, "sauce": 1.39, "soße": 1.39, "sojasoße": 1.39, "olivenöl": 4.99, "tomatenmark": 0.89, "ketchup": 0.89, "passierte tomaten": 0.65, "gehackte tomaten": 0.65, "stückige tomaten": 0.65, "kichererbsen": 0.79, "speisestärke": 0.79, "senf": 0.79, "kidneybohnen": 0.69, "mayonnaise": 1.69, "mayo": 1.69, "pesto": 1.99, "suppe": 1.35, "backpulver": 0.45, "hefe": 0.49, "oliven": 1.19, "kokosmilch": 1.19, "konserven": 0.95, "paniermehl": 1.49, "semmelbrösel": 1.49, "gewürzgurken": 1.79, "apfelmus": 0.75, "schokolade": 1.29, "cracker": 1.29, "cashews": 1.29, "süßigkeiten": 1.29, "chips": 1.19, "kartoffelchips": 1.19, "flips": 0.79, "gummibärchen": 0.79, "bonbons": 0.79, "kekse": 1.39, "keks": 1.39, "waffeln": 1.39, "nüsse": 2.49, "cashewkerne": 2.49, "pralinen": 2.49, "erdnüsse": 0.69, "salzstangen": 0.69, "mandeln": 1.25, "studentenfutter": 1.69, "lebkuchen": 1.69, "riegel": 1.59, "müsliriegel": 1.59, "popcorn": 0.99, "rosinen": 0.99, "reiswaffeln": 0.99, "kaugummi": 1.55, "milch": 0.95, "hafermilch": 0.9, "butter": 0.99, "frischkäse": 0.99, "margarine": 0.79, "schmand": 0.79, "joghurt": 0.89, "jogurt": 0.89, "mozzarella": 0.89, "pudding": 0.89, "schlagsahne": 0.89, "sahne": 0.89, "crème fraîche": 0.89, "creme fraiche": 0.89, "quark": 0.69, "käse": 1.99, "kräuterbutter": 1.99, "feta": 1.59, "parmesan": 2.99, "gouda": 1.65, "saure sahne": 0.59, "skyr": 1.49, "tortellini": 1.49, "gnocchi": 1.49, "ei": 2.99, "eier": 2.99, "buttermilch": 0.89, "kefir": 0.89, "tofu": 2.29, "hummus": 0.79, "pizzateig": 0.99, "blätterteig": 0.99, "körniger frischkäse": 1.29, "reibekäse": 1.29, "kräuterquark": 1.29, "fleisch": 4.99, "hackfleisch": 4.99, "hack": 4.99, "hähnchen": 4.99, "hähnchenbrust": 4.99, "hähnchenbrustfilet": 4.99, "pute": 5.59, "putenbrust": 2.39, "steak": 5.99, "rind": 5.99, "schnitzel": 4.49, "schwein": 4.49, "kassler": 4.49, "gulasch": 7.79, "wurst": 1.29, "aufschnitt": 1.29, "leberwurst": 1.29, "würstchen": 1.99, "mett": 1.99, "bratwurst": 2.79, "fleischwurst": 2.79, "salami": 1.79, "schinken": 1.59, "speck": 1.59, "lachs": 3.99, "garnelen": 3.99, "fisch": 3.99, "räucherlachs": 4.29, "leberkäse": 3.79, "eis": 2.49, "eiscreme": 2.49, "speiseeis": 2.49, "pizza": 2.99, "tiefkühlpizza": 2.99, "fischstäbchen": 2.99, "pommes": 1.69, "kroketten": 1.69, "tiefkühlgemüse": 1.69, "rahmspinat": 0.89, "eiswürfel": 1.29, "rösti": 2.29, "wasser": 0.29, "mineralwasser": 0.29, "sprudel": 0.29, "saft": 1.29, "apfelsaft": 1.29, "orangensaft": 2.45, "schorle": 0.79, "apfelschorle": 0.79, "eistee": 0.79, "cola": 0.49, "limo": 0.49, "limonade": 0.49, "bier": 0.49, "radler": 0.49, "energy": 0.49, "wein": 2.49, "weißwein": 2.49, "rotwein": 2.49, "sirup": 2.49, "sekt": 2.75, "rum": 6.99, "wodka": 6.99, "gin": 6.99, "whisky": 7.99, "glühwein": 1.99, "shampoo": 1.35, "duschgel": 0.69, "seife": 0.65, "schwamm": 0.65, "schwämme": 0.65, "zahnpasta": 1.75, "zahnbürste": 0.99, "zahnbürsten": 0.99, "wattestäbchen": 0.99, "wattepads": 0.99, "deo": 0.75, "creme": 1.25, "handcreme": 1.25, "sonnencreme": 3.99, "rasierer": 3.99, "tampons": 2.75, "binden": 1.49, "windeln": 4.19, "feuchttücher": 0.95, "spülmittel": 0.95, "pflaster": 1.29, "babybrei": 1.29, "servietten": 1.29, "taschentücher": 0.85, "reiniger": 0.85, "putzmittel": 0.85, "mundspülung": 1.99, "kerzen": 1.99, "glühbirne": 1.99, "glühbirnen": 1.99, "haarspray": 1.15, "gefrierbeutel": 1.15, "müllbeutel": 1.15, "müllsäcke": 1.15, "toilettenpapier": 3.75, "klopapier": 3.75, "küchenrolle": 2.65, "küchenpapier": 2.65, "spülmaschinentabs": 6.49, "spültabs": 6.49, "waschmittel": 4.69, "weichspüler": 2.19, "alufolie": 2.89, "frischhaltefolie": 0.79, "batterien": 2.99, "katzenfutter": 0.35, "hundefutter": 0.79, "katzenstreu": 3.95, "entkalker": 1.49, "klarspüler": 1.49};
+// "2x Milch" und "2 Milch" zählen doppelt; "6 Eier", "3 Bananen", "500 g Hack" sind eine Packung
+function qty(name) {
+  const m = norm(name).match(/^(\d{1,2})\s*(x\s*)?(?=[^\d\s.,])/);
+  if (!m || (!m[2] && (/^\d+\s*(kg|g|ml|l|liter|er)(\s|$|-)/.test(norm(name)) || /(^|\s)eier/.test(norm(name)) || classify(name) === 'obst'))) return 1;
+  return Math.max(1, +m[1]);
+}
+const estimate = name => PRICE[keyOf(core(name))?.[0]] ?? (classify(name) === 'tk' ? 1.99 : null);
+// Reihenfolge: eigener Preis, Angebotspreis, Richtwert. v = null: unbekannt
+function priceOf(i, own = {}, offerPrice = null) {
+  const o = i.op ?? offerPrice, m = own[core(i.name)], e = m ?? o ?? estimate(i.name);
+  return { v: e == null ? null : Math.round(e*qty(i.name)*100)/100, est: m == null && o == null };
+}
+
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAME=Object.fromEntries(DEPTS),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// base = letzter Stand der Datenbank, pend = noch nicht gespeicherte Änderungen (überlebt Funklöcher im Laden)
+let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,offLoaded=false;
+const get=p=>p in pend?pend[p]:base[p]??null;
+const items=()=>[...new Set([...Object.keys(base),...Object.keys(pend)])].filter(p=>p.startsWith('items/')).map(p=>({p,...get(p)})).filter(i=>i.name);
+const words=()=>get('state/words')?.map??{},route=()=>get('state/route')??{wins:{},trips:0};
+function put(ch){Object.assign(pend,ch);save('ek-pend',pend);draw();flush()}
+async function flush(){
+  if(!db||busy)return;busy=true;
+  try{for(let k;(k=Object.keys(pend)[0]);){const v=pend[k];
+    await (v===null?db.doc(k).delete():db.doc(k).set(v));
+    if(v===null)delete base[k];else base[k]=v;
+    if(pend[k]===v)delete pend[k];save('ek-pend',pend);save('ek-base',base)}state='ok'}
+  catch{state='offline'}busy=false;status()}
+function status(){const n=Object.keys(pend).length;$('sync').textContent=state==='lokal'?'Nur auf diesem Gerät gespeichert.':state==='offline'&&n?'Keine Verbindung. Änderungen bleiben auf dem Gerät und werden nachgereicht.':''}
+const check='<span class="box"><svg viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 7.2 14 15 4.5"/></svg></span>';
+const tidy=s=>String(s??'').replace(/^[\s·•-]+/,'').slice(0,120);
+const euro=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'}),own=()=>get('state/prices')?.map??{};
+const price=i=>priceOf(i,own(),i.offer?offers.flatMap(o=>o.items||[]).find(o=>tidy(o.name)===i.offer)?.price:null);
+const tag=p=>`<span class="m${p.est?' est':''}">${p.v===null?'–':(p.est?'ca. ':'')+euro(p.v)}</span>`;
+function draw(){
+  const all=items(),ord=orderOf(route().wins),done=all.filter(i=>i.at).length;
+  // Nur Produkte: sortiert nach Laufweg, Abgehaktes ans Ende
+  all.sort((a,b)=>!!a.at-!!b.at||ord.indexOf(a.dept)-ord.indexOf(b.dept)||a.name.localeCompare(b.name,'de'));
+  $('list').innerHTML=all.length?`<ul>${all.map(i=>`<li data-d="${esc(i.dept)}" class="it${i.at?' on':''}"><button class="c" data-c="${esc(i.p)}" role="checkbox" aria-checked="${!!i.at}">${check}<span>${esc(i.name)}</span></button>${tag(price(i))}<button class="e" data-e="${esc(i.p)}" aria-label="${esc(i.name)} bearbeiten">⋯</button></li>`).join('')}</ul>`
+   :'<h2>Noch nichts auf der Liste</h2><p>Artikel oben eintippen oder Angebote antippen. Die App sortiert sie nach deinem Laufweg.</p>';
+  $('bar').hidden=!all.length||view()!=='liste';$('finish').hidden=!done;
+  const ps=all.map(i=>({...price(i),at:i.at})),sum=l=>l.reduce((s,x)=>s+(x.v||0),0),none=ps.filter(x=>x.v===null).length;
+  $('total').textContent=`Summe ${ps.some(x=>x.est)?'ca. ':''}${euro(sum(ps))}`;
+  $('count').textContent=[done?`${done} von ${all.length} im Wagen, ${euro(sum(ps.filter(x=>x.at)))}`:`${all.length} Artikel, ohne Pfand`,none?`${none} ohne Preis`:''].filter(Boolean).join(' · ');
+  const t=route().trips;$('learned').textContent=t?`Gelernt aus ${t} ${t===1?'Einkauf':'Einkäufen'}. Ältere Einkäufe zählen weniger.`:'Noch nichts gelernt. Das ist eine angenommene Startreihenfolge; sie passt sich an, sobald du im Laden abhakst und den Einkauf beendest.';
+  $('route').innerHTML=ord.map(d=>`<div class="stop" data-d="${d}"><h3>${NAME[d]}</h3></div>`).join('');marks();status()}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+const plus='<span class="box"><svg class="plus" viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg><svg class="tick" viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 7.2 14 15 4.5"/></svg></span>';
+const onList=n=>items().filter(i=>i.offer===n||norm(i.name)===norm(n));
+// Nur Markierungen ändern, damit Scrollposition und Fokus bleiben
+function marks(){const h=new Set(items().flatMap(i=>[norm(i.name),norm(i.offer||'')]));for(const b of document.querySelectorAll('.of')){const on=h.has(norm(b.dataset.o));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+function drawOffers(){
+  const n=new Date(),e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(7-n.getDay())%7),q=norm($('q').value);
+  const cur=offers.filter(o=>o.from<=ymd(e)&&o.to>=ymd(n)).sort((a,b)=>a.from<b.from?-1:1);$('q').hidden=$('ohint').hidden=!cur.length;
+  if(!cur.length){$('offers').innerHTML=`<p>${offLoaded||!db?'Für diese Woche sind noch keine Angebote geladen.':'Angebote werden geladen.'}</p><p><a class="l" href="https://www.aldi-sued.de/angebote">Angebote bei ALDI Süd ansehen</a></p>`;return}
+  let c=0;const h=cur.map(o=>{const l=(o.items||[]).filter(i=>!q||norm(`${i.name} ${i.info||''}`).includes(q));c+=l.length;
+    return l.length?`<h2>Ab ${esc(day(o.from))}</h2><div class="ofs">${l.map(i=>`<button class="of" data-d="${offerDept(i.name,words())}" data-o="${esc(tidy(i.name))}" data-p="${esc(i.price)}" aria-pressed="false">${plus}<b>${esc(tidy(i.name))}</b><small>${esc(i.info)}</small><span class="pr">${euro(i.price)}${i.old?`<s>${euro(i.old)}</s>`:''}</span></button>`).join('')}</div>`:''}).join('');
+  $('offers').innerHTML=(c?h:'<p>Kein Angebot passt zur Suche.</p>')+`<p class="note">Stand ${esc(day(cur[0].fetched))}. Preise ohne Gewähr, Auswahl je Filiale verschieden. <a class="l" href="https://www.aldi-sued.de/angebote">Quelle: ALDI Süd</a></p>`;marks()}
+const view=()=>['angebote','laufweg'].find(v=>v===location.hash.slice(1).split('~')[0])||'liste';
+function show(){const v=document.body.dataset.v=view();for(const a of document.querySelectorAll('nav a')){const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();drawOffers()}
+function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
+const newId=()=>'items/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const strip=({p,...v})=>v;
+function add(names){const have=new Set(items().map(i=>norm(i.name))),ch={};let k=0;
+  for(const n of names)if(!have.has(norm(n))){have.add(norm(n));ch[newId()]={name:n,dept:classify(n,words()),at:null};k++}
+  if(k)put(ch);return k}
+$('addform').onsubmit=e=>{e.preventDefault();const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
+$('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast('Das Feld ist leer.');const k=add(n);$('paste').value='';$('imp').open=false;toast(`${k} neu${n.length-k?`, ${n.length-k} schon vorhanden`:''}.`)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
+  if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}
+  else{cur=p;$('en').value=v.name;$('ed').innerHTML=DEPTS.map(([d,n])=>`<option value="${d}">${n}</option>`).join('');$('ed').value=v.dept;const q=price({...v,name:core(v.name)}),pf=x=>x.toFixed(2).replace('.',',');$('epr').value=q.est||q.v===null?'':pf(q.v);$('epr').placeholder=q.v===null?'unbekannt':'ca. '+pf(q.v);$('eh').textContent='Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.';$('dlg').showModal()}};
+$('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(!n||!v)return;const raw=$('epr').value.trim().replace(/€/g,'').replace(',','.').trim(),pr=raw===''?null:+raw;if(pr!==null&&!(pr>=0&&pr<10000)){$('eh').textContent='Bitte einen Preis wie 1,99 eingeben.';return $('epr').focus()}
+  const was=price({...v,name:core(v.name)}),ch={[cur]:{...v,name:n,dept:d}},map={...own()},k=core(n);
+  if(pr===null)delete map[k];else if(was.est||was.v!==pr)map[k]=pr;
+  if(JSON.stringify(map)!==JSON.stringify(own()))ch['state/prices']={map};if(d!==classify(n,words()))ch['state/words']={map:{...words(),[core(n)]:d}};$('dlg').close();put(ch)};
+$('ec').onclick=()=>$('dlg').close();
+$('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
+$('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
+  // Alles in unter einer Minute abgehakt = kein echter Gang durch den Laden
+  const ok=visited.length>1&&ms>=60000;if(ok){ch['state/route']={wins:learn(old.wins,visited),trips:old.trips+1};back['state/route']=old}
+  put(ch);toast(ok?'Einkauf beendet, Laufweg gelernt.':'Einkauf beendet. Zu wenig Weg zum Lernen.',back)};
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;if(undo)put(undo);undo=null};
+$('reset').onclick=()=>{const o=route();put({'state/route':{wins:{},trips:0}});toast('Laufweg zurückgesetzt.',{'state/route':o})};
+$('q').oninput=drawOffers;
+$('offers').onclick=e=>{const b=e.target.closest('.of');if(!b)return;const n=b.dataset.o,h=onList(n);
+  if(h.length){put(Object.fromEntries(h.map(i=>[i.p,null])));toast(`${n} von der Liste genommen.`,Object.fromEntries(h.map(i=>[i.p,strip(i)])))}
+  else{put({[newId()]:{name:n,offer:n,op:Number(b.dataset.p)||null,dept:offerDept(n,words()),at:null}});toast(`${n} steht auf der Liste.`)}};addEventListener('hashchange',show);addEventListener('online',flush);setInterval(()=>Object.keys(pend).length&&flush(),15000);
+show();
+(async()=>{
+  await window.webReady;db=await (window.claude?.use?.('db')??null);if(!db){state='lokal';return show()}
+  const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;f(s)},()=>{state='offline';status()});
+  for(const c of['items','state'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
+  sub('offers',s=>{offers=s.docs.map(d=>d.data());offLoaded=true;save('ek-off',offers);draw();drawOffers()});
+  setTimeout(()=>{offLoaded=true;drawOffers()},10000);flush()
+})();
+}</script>
+
+</body></html>

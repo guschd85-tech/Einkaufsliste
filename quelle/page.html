@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Einkaufsliste ALDI Süd</title>
+<meta name="claude:search" content="Einkaufsliste für ALDI Süd, sortiert nach dem Weg durch die Filiale. Artikel eintippen, einzeln oder mehrere auf einmal, und im Laden abhaken; die App lernt aus der Abhak-Reihenfolge den Laufweg. Wochenangebote durchsuchen und per Antippen auf die Liste setzen. Farbige Kopfleiste und bunte Karten, je Abteilung eine Farbe, mit Produkten, ungefähren Preisen und Gesamtsumme. Auch: Einkaufszettel, Shopping list, grocery list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14121f);--ink:light-dark(#1b1533,#f5f2ff);--mute:light-dark(#5a5570,#b6b0cc);--line:light-dark(#dcd8e8,#3a3552);--soft:light-dark(#f2f0f8,#231f35);--red:light-dark(#c4212f,#ff8a8f);--field:light-dark(#fff,#1d1a2c);--acc:#ffcf33;--c:light-dark(#66708a,#a3adc6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Eine Farbe je Abteilung */
+[data-d=obst]{--c:light-dark(#1b8f45,#5fd48a)}[data-d=brot]{--c:light-dark(#b96a00,#ffb454)}[data-d=fruehstueck]{--c:light-dark(#93562a,#dda579)}[data-d=vorrat]{--c:light-dark(#d2450c,#ff9466)}[data-d=suesses]{--c:light-dark(#cf2b84,#ff85c0)}[data-d=kuehl]{--c:light-dark(#1475c4,#6fbcff)}[data-d=fleisch]{--c:light-dark(#cc2936,#ff8a8f)}[data-d=tk]{--c:light-dark(#0a8494,#56d5e4)}[data-d=getraenke]{--c:light-dark(#5f45d6,#ab9bff)}[data-d=drogerie]{--c:light-dark(#9a37b8,#dd90f3)}[data-d=haushalt]{--c:light-dark(#0c8274,#53d3c2)}
+body[data-v=angebote]{--acc:#ff7d66}body[data-v=laufweg]{--acc:#45d9ab}
+*,:before,:after{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Outfit',system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+.w{max-width:760px;margin:auto;padding-inline:18px}
+header{background:var(--acc);color:#1b1533;padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
+header .w{position:relative}
+header svg{position:absolute;right:14px;top:-14px;width:132px;height:96px}
+h1{font-size:36px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 20px;max-width:200px;line-height:1.25}
+nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
+nav a[aria-current]{background:var(--acc);color:#1b1533}
+h2{font-size:24px;line-height:1.15;margin:30px 0 10px;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:16px;padding:8px 18px;font-weight:600;background:var(--soft);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}button.x{color:var(--red)}
+input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+::placeholder{color:var(--mute);opacity:1}
+textarea{min-height:104px;resize:vertical;display:block}
+:focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
+form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}
+details{border-radius:18px;background:var(--soft);margin:10px 0 16px}summary{padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px}
+details>div{padding:0 18px 18px}details p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Weg durch die Filiale */
+.stop{position:relative;padding:0 0 18px 38px}
+.stop:before{content:'';position:absolute;left:10px;top:10px;bottom:-8px;width:4px;background:var(--c)}
+.stop:after{content:'';position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--c)}
+.stop:last-child:before{display:none}
+ul,ol{list-style:none;margin:0;padding:0}
+#list ul,.ofs{display:grid;gap:8px}
+.it,.of{background:color-mix(in srgb,var(--c) 14%,var(--bg));border-radius:18px}
+.it{display:flex;align-items:center;padding-left:14px}
+.it .c{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:14px;padding:10px 0;min-height:58px;font-weight:500;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.it.on{background:var(--soft)}
+.box{flex:none;width:30px;height:30px;border:2.5px solid var(--c);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.box svg{display:none;width:17px}.on .box{background:var(--c)}.on .box svg{display:block;stroke:var(--bg)}
+.on .c span:last-child{text-decoration:line-through;color:var(--mute)}
+.it .m{flex:none;font-size:16px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
+.it .e{flex:none;width:48px;padding:0;background:none;color:var(--mute);font-size:22px}
+.bar{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;background:light-dark(#1b1533,#3a3163);color:#fff;border-radius:24px;padding:12px 0;z-index:2;box-shadow:0 8px 28px #0006}
+.bar .w{display:flex;align-items:center;gap:10px;padding-inline:18px 12px}.bar button{padding-inline:14px;background:var(--acc);color:#1b1533}.bar b{flex:1;font-size:19px;font-weight:700;line-height:1.2}.bar b small{display:block;font-size:14px;font-weight:400;color:#d6d0ee}
+#toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
+#toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
+.of{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 14px;padding:13px 14px;width:100%;text-align:left;font-weight:400;align-items:center}
+.of.on{box-shadow:inset 0 0 0 2.5px var(--c)}
+.of .box{grid-row:1/3}.of .plus{display:block;stroke:var(--c)}.of.on .box .plus{display:none}
+.of b{font-size:18px;font-weight:600;line-height:1.25}.of small{color:var(--mute);font-size:15px;grid-column:2}
+.pr{grid-column:3;grid-row:1/3;text-align:right;font-size:20px;font-weight:700;color:var(--bg);background:var(--c);border-radius:12px;padding:8px 10px;line-height:1}
+.pr s{display:block;font-size:14px;font-weight:400;margin-top:5px}
+.note{color:var(--mute);font-size:15px}
+a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
+dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
+label{display:block;font-weight:600;margin:12px 0 5px}
+@media(max-width:379px){h1{font-size:32px}header svg{width:96px;height:70px;top:-6px}}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+</style></head><body>
+<header><div class="w"><svg viewBox="0 0 132 96" aria-hidden="true"><path d="M4 62a34 34 0 0 1 68 0z" transform="rotate(-18 38 62)" fill="#ff8a1f"/><path d="M11 62a27 27 0 0 1 54 0z" transform="rotate(-18 38 62)" fill="#ffe3a8"/><path d="M38 60V37M38 60 20 47M38 60l18-13" transform="rotate(-18 38 62)" stroke="#ff8a1f" stroke-width="3.5" stroke-linecap="round"/><circle cx="96" cy="62" r="29" fill="#e2333f"/><path d="M96 91a29 29 0 0 0 27-39 31 31 0 0 1-49 29 29 29 0 0 0 22 10z" fill="#b71f33"/><path d="M96 36c-6-8-14-8-19-5 4 6 9 8 14 8-3 4-3 8-1 11 5-2 7-6 8-10 4 4 9 6 14 4-1-6-6-9-11-9 4-3 6-7 5-12-6 1-9 6-10 13z" fill="#14804a"/></svg><h1>Einkaufsliste</h1><p id="sub">ALDI Süd, sortiert nach deinem Weg</p>
+<nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
+<main class="w">
+<section id="v-liste">
+ <form class="add" id="addform"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button class="p">Dazu</button></form>
+ <details id="imp"><summary>Mehrere Artikel auf einmal</summary><div><p>Ein Artikel pro Zeile, getippt oder eingefügt.</p><textarea id="paste" aria-label="Mehrere Artikel, einer pro Zeile" placeholder="Milch&#10;Brot&#10;Bananen"></textarea><div class="row"><button class="p" id="take">Übernehmen</button></div></div></details>
+ <p class="note" id="sync" role="status"></p>
+ <div id="list"></div>
+</section>
+<section id="v-angebote" hidden>
+ <h2>Angebote dieser Woche</h2><input id="q" type="search" aria-label="Angebote durchsuchen" placeholder="Angebote durchsuchen"><p class="note" id="ohint">Antippen setzt ein Angebot auf deine Liste, nochmal antippen nimmt es herunter.</p><div id="offers"></div>
+</section>
+<section id="v-laufweg" hidden>
+ <h2>Dein Laufweg</h2><p id="learned"></p><div id="route"></div><button class="x" id="reset">Laufweg zurücksetzen</button>
+</section></main>
+<div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish">Einkauf beenden</button></div></div>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<dialog id="dlg"><h3>Artikel bearbeiten</h3><label for="en">Name</label><input id="en" maxlength="120"><label for="ed">Abteilung</label><select id="ed"></select><label for="epr">Preis pro Packung in €</label><input id="epr" inputmode="decimal" autocomplete="off"><p class="note" id="eh">Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.</p><div class="row"><button class="p" id="es">Sichern</button><button id="ec">Abbrechen</button><button class="x" id="ex">Löschen</button></div></dialog>
+<script>{
+/*LOGIC*/
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAME=Object.fromEntries(DEPTS),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// base = letzter Stand der Datenbank, pend = noch nicht gespeicherte Änderungen (überlebt Funklöcher im Laden)
+let base=load('ek-base',{}),pend=load('ek-pend',{}),offers=load('ek-off',[]),db=null,busy=false,state='lädt',cur=null,undo=null,tt,offLoaded=false;
+const get=p=>p in pend?pend[p]:base[p]??null;
+const items=()=>[...new Set([...Object.keys(base),...Object.keys(pend)])].filter(p=>p.startsWith('items/')).map(p=>({p,...get(p)})).filter(i=>i.name);
+const words=()=>get('state/words')?.map??{},route=()=>get('state/route')??{wins:{},trips:0};
+function put(ch){Object.assign(pend,ch);save('ek-pend',pend);draw();flush()}
+async function flush(){
+  if(!db||busy)return;busy=true;
+  try{for(let k;(k=Object.keys(pend)[0]);){const v=pend[k];
+    await (v===null?db.doc(k).delete():db.doc(k).set(v));
+    if(v===null)delete base[k];else base[k]=v;
+    if(pend[k]===v)delete pend[k];save('ek-pend',pend);save('ek-base',base)}state='ok'}
+  catch{state='offline'}busy=false;status()}
+function status(){const n=Object.keys(pend).length;$('sync').textContent=state==='lokal'?'Nur auf diesem Gerät gespeichert.':state==='offline'&&n?'Keine Verbindung. Änderungen bleiben auf dem Gerät und werden nachgereicht.':''}
+const check='<span class="box"><svg viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 7.2 14 15 4.5"/></svg></span>';
+const tidy=s=>String(s??'').replace(/^[\s·•-]+/,'').slice(0,120);
+const euro=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'}),own=()=>get('state/prices')?.map??{};
+const price=i=>priceOf(i,own(),i.offer?offers.flatMap(o=>o.items||[]).find(o=>tidy(o.name)===i.offer)?.price:null);
+const tag=p=>`<span class="m${p.est?' est':''}">${p.v===null?'–':(p.est?'ca. ':'')+euro(p.v)}</span>`;
+function draw(){
+  const all=items(),ord=orderOf(route().wins),done=all.filter(i=>i.at).length;
+  // Nur Produkte: sortiert nach Laufweg, Abgehaktes ans Ende
+  all.sort((a,b)=>!!a.at-!!b.at||ord.indexOf(a.dept)-ord.indexOf(b.dept)||a.name.localeCompare(b.name,'de'));
+  $('list').innerHTML=all.length?`<ul>${all.map(i=>`<li data-d="${esc(i.dept)}" class="it${i.at?' on':''}"><button class="c" data-c="${esc(i.p)}" role="checkbox" aria-checked="${!!i.at}">${check}<span>${esc(i.name)}</span></button>${tag(price(i))}<button class="e" data-e="${esc(i.p)}" aria-label="${esc(i.name)} bearbeiten">⋯</button></li>`).join('')}</ul>`
+   :'<h2>Noch nichts auf der Liste</h2><p>Artikel oben eintippen oder Angebote antippen. Die App sortiert sie nach deinem Laufweg.</p>';
+  $('bar').hidden=!all.length||view()!=='liste';$('finish').hidden=!done;
+  const ps=all.map(i=>({...price(i),at:i.at})),sum=l=>l.reduce((s,x)=>s+(x.v||0),0),none=ps.filter(x=>x.v===null).length;
+  $('total').textContent=`Summe ${ps.some(x=>x.est)?'ca. ':''}${euro(sum(ps))}`;
+  $('count').textContent=[done?`${done} von ${all.length} im Wagen, ${euro(sum(ps.filter(x=>x.at)))}`:`${all.length} Artikel, ohne Pfand`,none?`${none} ohne Preis`:''].filter(Boolean).join(' · ');
+  const t=route().trips;$('learned').textContent=t?`Gelernt aus ${t} ${t===1?'Einkauf':'Einkäufen'}. Ältere Einkäufe zählen weniger.`:'Noch nichts gelernt. Das ist eine angenommene Startreihenfolge; sie passt sich an, sobald du im Laden abhakst und den Einkauf beendest.';
+  $('route').innerHTML=ord.map(d=>`<div class="stop" data-d="${d}"><h3>${NAME[d]}</h3></div>`).join('');marks();status()}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+const plus='<span class="box"><svg class="plus" viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg><svg class="tick" viewBox="0 0 18 18" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 7.2 14 15 4.5"/></svg></span>';
+const onList=n=>items().filter(i=>i.offer===n||norm(i.name)===norm(n));
+// Nur Markierungen ändern, damit Scrollposition und Fokus bleiben
+function marks(){const h=new Set(items().flatMap(i=>[norm(i.name),norm(i.offer||'')]));for(const b of document.querySelectorAll('.of')){const on=h.has(norm(b.dataset.o));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+function drawOffers(){
+  const n=new Date(),e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(7-n.getDay())%7),q=norm($('q').value);
+  const cur=offers.filter(o=>o.from<=ymd(e)&&o.to>=ymd(n)).sort((a,b)=>a.from<b.from?-1:1);$('q').hidden=$('ohint').hidden=!cur.length;
+  if(!cur.length){$('offers').innerHTML=`<p>${offLoaded||!db?'Für diese Woche sind noch keine Angebote geladen.':'Angebote werden geladen.'}</p><p><a class="l" href="https://www.aldi-sued.de/angebote">Angebote bei ALDI Süd ansehen</a></p>`;return}
+  let c=0;const h=cur.map(o=>{const l=(o.items||[]).filter(i=>!q||norm(`${i.name} ${i.info||''}`).includes(q));c+=l.length;
+    return l.length?`<h2>Ab ${esc(day(o.from))}</h2><div class="ofs">${l.map(i=>`<button class="of" data-d="${offerDept(i.name,words())}" data-o="${esc(tidy(i.name))}" data-p="${esc(i.price)}" aria-pressed="false">${plus}<b>${esc(tidy(i.name))}</b><small>${esc(i.info)}</small><span class="pr">${euro(i.price)}${i.old?`<s>${euro(i.old)}</s>`:''}</span></button>`).join('')}</div>`:''}).join('');
+  $('offers').innerHTML=(c?h:'<p>Kein Angebot passt zur Suche.</p>')+`<p class="note">Stand ${esc(day(cur[0].fetched))}. Preise ohne Gewähr, Auswahl je Filiale verschieden. <a class="l" href="https://www.aldi-sued.de/angebote">Quelle: ALDI Süd</a></p>`;marks()}
+const view=()=>['angebote','laufweg'].find(v=>'#'+v===location.hash)||'liste';
+function show(){const v=document.body.dataset.v=view();for(const a of document.querySelectorAll('nav a')){const on=a.hash==='#'+v;$('v-'+a.hash.slice(1)).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();drawOffers()}
+function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
+const newId=()=>'items/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const strip=({p,...v})=>v;
+function add(names){const have=new Set(items().map(i=>norm(i.name))),ch={};let k=0;
+  for(const n of names)if(!have.has(norm(n))){have.add(norm(n));ch[newId()]={name:n,dept:classify(n,words()),at:null};k++}
+  if(k)put(ch);return k}
+$('addform').onsubmit=e=>{e.preventDefault();const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
+$('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast('Das Feld ist leer.');const k=add(n);$('paste').value='';$('imp').open=false;toast(`${k} neu${n.length-k?`, ${n.length-k} schon vorhanden`:''}.`)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
+  if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}
+  else{cur=p;$('en').value=v.name;$('ed').innerHTML=DEPTS.map(([d,n])=>`<option value="${d}">${n}</option>`).join('');$('ed').value=v.dept;const q=price({...v,name:core(v.name)}),pf=x=>x.toFixed(2).replace('.',',');$('epr').value=q.est||q.v===null?'':pf(q.v);$('epr').placeholder=q.v===null?'unbekannt':'ca. '+pf(q.v);$('eh').textContent='Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.';$('dlg').showModal()}};
+$('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(!n||!v)return;const raw=$('epr').value.trim().replace(/€/g,'').replace(',','.').trim(),pr=raw===''?null:+raw;if(pr!==null&&!(pr>=0&&pr<10000)){$('eh').textContent='Bitte einen Preis wie 1,99 eingeben.';return $('epr').focus()}
+  const was=price({...v,name:core(v.name)}),ch={[cur]:{...v,name:n,dept:d}},map={...own()},k=core(n);
+  if(pr===null)delete map[k];else if(was.est||was.v!==pr)map[k]=pr;
+  if(JSON.stringify(map)!==JSON.stringify(own()))ch['state/prices']={map};if(d!==classify(n,words()))ch['state/words']={map:{...words(),[core(n)]:d}};$('dlg').close();put(ch)};
+$('ec').onclick=()=>$('dlg').close();
+$('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
+$('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
+  // Alles in unter einer Minute abgehakt = kein echter Gang durch den Laden
+  const ok=visited.length>1&&ms>=60000;if(ok){ch['state/route']={wins:learn(old.wins,visited),trips:old.trips+1};back['state/route']=old}
+  put(ch);toast(ok?'Einkauf beendet, Laufweg gelernt.':'Einkauf beendet. Zu wenig Weg zum Lernen.',back)};
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;if(undo)put(undo);undo=null};
+$('reset').onclick=()=>{const o=route();put({'state/route':{wins:{},trips:0}});toast('Laufweg zurückgesetzt.',{'state/route':o})};
+$('q').oninput=drawOffers;
+$('offers').onclick=e=>{const b=e.target.closest('.of');if(!b)return;const n=b.dataset.o,h=onList(n);
+  if(h.length){put(Object.fromEntries(h.map(i=>[i.p,null])));toast(`${n} von der Liste genommen.`,Object.fromEntries(h.map(i=>[i.p,strip(i)])))}
+  else{put({[newId()]:{name:n,offer:n,op:Number(b.dataset.p)||null,dept:offerDept(n,words()),at:null}});toast(`${n} steht auf der Liste.`)}};addEventListener('hashchange',show);addEventListener('online',flush);setInterval(()=>Object.keys(pend).length&&flush(),15000);
+show();
+(async()=>{
+  db=await (window.claude?.use?.('db')??null);if(!db){state='lokal';return show()}
+  const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;f(s)},()=>{state='offline';status()});
+  for(const c of['items','state'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
+  sub('offers',s=>{offers=s.docs.map(d=>d.data());offLoaded=true;save('ek-off',offers);draw();drawOffers()});
+  setTimeout(()=>{offLoaded=true;drawOffers()},10000);flush()
+})();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

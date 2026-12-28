@@ -1,0 +1,104 @@
+// Abteilungen in der Start-Reihenfolge (Annahme, kein offizieller Lageplan)
+const DEPTS = [
+  ['obst','Obst & Gemüse','apfel äpfel birne banane orange mandarine clementine zitrone limette traube weintrauben erdbeere erdbeeren himbeere himbeeren heidelbeeren beeren kiwi mango ananas melone avocado pfirsich nektarine pflaumen tomate tomaten gurke paprika salat rucola spinat zwiebel zwiebeln knoblauch kartoffel kartoffeln möhre möhren karotte karotten brokkoli blumenkohl kohl lauch porree sellerie zucchini aubergine kürbis pilze champignons radieschen ingwer spargel obst gemüse petersilie basilikum schnittlauch kräuter blumen süßkartoffel süßkartoffeln fenchel rosenkohl'],
+  ['brot','Brot & Backwaren','brot brötchen toast toastbrot baguette brezel brezeln croissant croissants kuchen wraps tortillas knäckebrot laugenstange semmel semmeln zwieback aufbackbrötchen fladenbrot'],
+  ['fruehstueck','Frühstück & Kaffee','müsli cornflakes haferflocken marmelade konfitüre honig nutella nusscreme erdnussbutter kaffee kaffeebohnen espresso kaffeepads kaffeekapseln tee kräutertee früchtetee schwarztee grüntee kakao kaffeefilter'],
+  ['vorrat','Vorrat & Konserven','nudeln spaghetti penne fusilli reis milchreis mehl zucker salz pfeffer gewürz gewürze essig öl olivenöl rapsöl sonnenblumenöl tomatenmark passierte+tomaten gehackte+tomaten dosentomaten stückige+tomaten mais kichererbsen linsen bohnen kidneybohnen thunfisch ketchup senf mayonnaise mayo soße sauce sojasoße pesto brühe gemüsebrühe suppe backpulver hefe vanillezucker puddingpulver couscous bulgur oliven konserven grieß paniermehl semmelbrösel gewürzgurken kokosmilch apfelmus speisestärke lasagneplatten'],
+  ['suesses','Süßes & Snacks','schokolade chips kartoffelchips flips gummibärchen kekse keks bonbons nüsse erdnüsse mandeln cashews cashewkerne studentenfutter salzstangen cracker riegel müsliriegel popcorn kaugummi süßigkeiten lebkuchen pralinen waffeln rosinen reiswaffeln'],
+  ['kuehl','Kühlregal','milch hafermilch butter margarine joghurt jogurt quark käse frischkäse mozzarella feta parmesan gouda sahne schmand crème+fraîche creme+fraiche saure+sahne skyr ei eier pudding buttermilch kefir tofu hummus pizzateig blätterteig tortellini gnocchi schlagsahne körniger+frischkäse kräuterquark kräuterbutter reibekäse'],
+  ['fleisch','Fleisch, Wurst & Fisch','fleisch hackfleisch hack hähnchen hähnchenbrust hähnchenbrustfilet pute putenbrust steak schnitzel gulasch rind schwein wurst würstchen bratwurst salami schinken aufschnitt leberwurst speck lachs fisch räucherlachs garnelen kassler leberkäse fleischwurst mett'],
+  ['tk','Tiefkühl','eis eiscreme speiseeis pizza tiefkühlpizza pommes fischstäbchen rahmspinat eiswürfel kroketten rösti tiefkühlgemüse'],
+  ['getraenke','Getränke','wasser mineralwasser sprudel saft apfelsaft orangensaft schorle apfelschorle cola limo limonade eistee bier radler wein weißwein rotwein sekt energy sirup rum wodka gin whisky glühwein'],
+  ['drogerie','Drogerie & Baby','shampoo duschgel seife zahnpasta zahnbürste zahnbürsten deo creme sonnencreme handcreme rasierer wattestäbchen wattepads tampons binden windeln feuchttücher pflaster taschentücher babybrei mundspülung haarspray'],
+  ['haushalt','Haushalt & Tier','toilettenpapier klopapier küchenrolle küchenpapier spülmittel spülmaschinentabs spültabs waschmittel weichspüler reiniger putzmittel müllbeutel müllsäcke schwamm schwämme alufolie frischhaltefolie backpapier gefrierbeutel servietten batterien glühbirne glühbirnen kerzen katzenfutter hundefutter katzenstreu entkalker klarspüler'],
+  ['sonst','Aktionsware & Sonstiges','']
+];
+const DEFAULT = DEPTS.map(d => d[0]);
+const KEYS = DEPTS.flatMap(([id,,w]) => w.split(' ').filter(Boolean).map(k => [k.replaceAll('+',' '), id]));
+const norm = s => s.toLowerCase().replace(/\s+/g,' ').trim();
+const core = s => norm(norm(s).replace(/^\d+([.,]\d+)?\s*(x|kg|g|ml|l|stk|stück|packungen|packung|pck|dosen|dose|flaschen|flasche|becher|bund|kisten|kiste)?\.?\s+/,'').replace(/\s*\(.*?\)/g,''));
+
+// Deutsche Komposita: das hinterste Wort entscheidet (Apfelsaft = Getränk), sonst der längste Treffer
+function classify(name, words = {}) {
+  const n = core(name);
+  if (words[n]) return words[n];
+  if (/(^|\s)tk(\s|-|$)|tiefk|tiefgek/.test(n)) return 'tk';
+  return keyOf(n)?.[1] ?? 'sonst';
+}
+function keyOf(n) {
+  const t = n.split(/ mit | für | ohne | aus /)[0];
+  let best = null;
+  for (const e of KEYS) {
+    const k = e[0], i = t.lastIndexOf(k);
+    if (i < 0) continue;
+    if (k.length <= 3 && !t.split(/[^a-zäöüßéèî]+/).includes(k)) continue;
+    const end = i + k.length;
+    if (!best || end > best[0] || (end === best[0] && k.length > best[1])) best = [end, k.length, e];
+  }
+  return best?.[2];
+}
+function parse(text) {
+  const seen = new Set();
+  return text.split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•◦–]\s*)?(?:\[[ xX]?\]\s*)?/,'').trim().slice(0,120))
+    .filter(l => l && !seen.has(norm(l)) && seen.add(norm(l)));
+}
+// wins['a>b'] = wie oft a vor b besucht wurde; ältere Einkäufe verlieren an Gewicht
+function learn(wins, visited) {
+  const out = {};
+  for (const [k,v] of Object.entries(wins)) if (v*.7 > .05) out[k] = v*.7;
+  visited.forEach((a,i) => visited.slice(i+1).forEach(b => { const k = a+'>'+b; out[k] = (out[k]||0)+1; }));
+  return out;
+}
+// Exakt die Reihenfolge mit den wenigsten Widersprüchen (dynamisch über Teilmengen, 2^12).
+// Die Startreihenfolge entscheidet nur, wo noch nichts gelernt ist.
+let memoKey, memoOrder;
+function orderOf(wins = {}) {
+  const key = JSON.stringify(wins);
+  if (key === memoKey) return memoOrder;
+  const n = DEFAULT.length, full = 1<<n;
+  const bad = DEFAULT.map((a,i) => DEFAULT.map((b,j) => (wins[b+'>'+a]||0) + (j<i ? .001 : 0)));
+  const cost = new Float64Array(full).fill(Infinity), last = new Int8Array(full); cost[0] = 0;
+  for (let m=0; m<full; m++) for (let i=0; i<n; i++) if (!(m>>i&1)) {
+    let c = cost[m];
+    for (let j=0; j<n; j++) if (j!==i && !(m>>j&1)) c += bad[i][j];
+    if (c < cost[m|1<<i] - 1e-9) { cost[m|1<<i] = c; last[m|1<<i] = i; }
+  }
+  const o = [];
+  for (let m=full-1; m; m ^= 1<<last[m]) o.unshift(DEFAULT[last[m]]);
+  memoKey = key;
+  return memoOrder = o;
+}
+function tripOf(items) {
+  const c = items.filter(i => i.at).sort((a,b) => a.at-b.at);
+  return { visited: [...new Set(c.map(i => i.dept))].filter(d => d !== 'sonst'), ms: c.length ? c.at(-1).at - c[0].at : 0 };
+}
+// Angebotsnamen: Sorte nach dem Komma ignorieren (Froop, Erdbeere), Marken und Sonderfälle zuerst
+const OFFER = [
+  ['sonst',/gardenline|weco|casalux|home creation|crofton|novitesse|up2fashion/],
+  ['tk',/piccolinis|pizza/],
+  ['getraenke',/likör|vodka|asbach|aquavit|jim beam|pitú|passoa|xuxu|underberg|martini|colada/],
+  ['kuehl',/froop|monte|babybel|bresso|brotaufstrich|quarkig|ayran|käse/],
+  ['suesses',/lachgummi|saltletts|nachos|funny frisch|pretzels/],
+  ['fleisch',/pulled pork|salame|braten/],['vorrat',/tacos/],['haushalt',/wc[ -]?frisch|fleckenspray|einmalhandschuhe/]
+];
+function offerDept(name, words = {}) {
+  if (words[core(name)]) return words[core(name)];
+  const head = norm(name).split(/,\s/)[0];
+  return OFFER.find(([,r]) => r.test(head))?.[0] ?? classify(head, words);
+}
+
+// Richtpreise je Stichwort in Euro, Stand 28.12.2026: meist Eigenmarken von aldi-sued.de;
+// frisches Obst/Gemüse und wenige online nicht gelistete Artikel sind geschätzt
+const PRICE = {"apfel": 1.99, "äpfel": 1.99, "birne": 1.99, "orange": 1.99, "clementine": 1.99, "weintrauben": 1.99, "traube": 1.99, "nektarine": 1.99, "pfirsich": 1.99, "pflaumen": 1.99, "tomate": 1.99, "tomaten": 1.99, "kartoffel": 1.99, "kartoffeln": 1.99, "paprika": 1.99, "salat": 1.99, "obst": 1.99, "gemüse": 1.99, "aubergine": 1.99, "zucchini": 1.99, "lauch": 1.99, "porree": 1.99, "brokkoli": 1.99, "blumenkohl": 1.99, "pilze": 1.99, "champignons": 1.99, "kürbis": 1.99, "fenchel": 1.99, "melone": 1.99, "süßkartoffel": 1.99, "süßkartoffeln": 1.99, "rosenkohl": 1.99, "banane": 1.49, "mandarine": 1.49, "zitrone": 1.49, "knoblauch": 1.49, "zwiebel": 1.49, "zwiebeln": 1.49, "kohl": 1.49, "sellerie": 1.49, "ananas": 1.49, "ingwer": 1.49, "spinat": 1.49, "rucola": 1.49, "karotte": 1.49, "karotten": 1.49, "möhre": 1.49, "möhren": 1.49, "erdbeere": 2.49, "erdbeeren": 2.49, "himbeere": 2.49, "himbeeren": 2.49, "heidelbeeren": 2.49, "beeren": 2.49, "gurke": 0.79, "limette": 0.79, "radieschen": 0.79, "kiwi": 0.79, "petersilie": 0.79, "schnittlauch": 0.79, "mango": 0.99, "avocado": 0.99, "basilikum": 0.99, "kräuter": 0.99, "spargel": 3.99, "blumen": 3.99, "brot": 1.19, "baguette": 1.19, "fladenbrot": 1.19, "brötchen": 0.99, "toast": 0.99, "toastbrot": 0.99, "aufbackbrötchen": 0.99, "zwieback": 0.99, "semmel": 0.99, "semmeln": 0.99, "brezel": 0.39, "laugenstange": 0.39, "brezeln": 0.89, "croissant": 0.49, "croissants": 1.29, "knäckebrot": 1.29, "kuchen": 1.89, "wraps": 1.59, "tortillas": 1.59, "müsli": 1.69, "cornflakes": 1.29, "marmelade": 1.29, "konfitüre": 1.29, "haferflocken": 0.85, "honig": 2.49, "nutella": 3.99, "nusscreme": 1.7, "erdnussbutter": 1.7, "kaffee": 4.99, "kaffeebohnen": 7.99, "espresso": 3.79, "kaffeekapseln": 3.79, "kaffeepads": 2.39, "tee": 0.99, "schwarztee": 0.99, "grüntee": 0.99, "früchtetee": 0.99, "kräutertee": 1.19, "kakao": 2.49, "kaffeefilter": 0.95, "backpapier": 0.95, "nudeln": 0.59, "penne": 0.59, "fusilli": 0.59, "spaghetti": 0.59, "mehl": 0.59, "reis": 1.39, "milchreis": 0.39, "vanillezucker": 0.39, "zucker": 0.99, "gewürz": 0.99, "gewürze": 0.99, "lasagneplatten": 0.99, "puddingpulver": 0.99, "couscous": 0.99, "bulgur": 0.99, "bohnen": 0.99, "gemüsebrühe": 0.99, "brühe": 0.99, "grieß": 0.99, "dosentomaten": 0.99, "salz": 0.39, "pfeffer": 0.85, "mais": 0.85, "essig": 1.29, "sonnenblumenöl": 1.29, "thunfisch": 1.29, "linsen": 1.29, "rapsöl": 1.39, "öl": 1.39, "sauce": 1.39, "soße": 1.39, "sojasoße": 1.39, "olivenöl": 4.99, "tomatenmark": 0.89, "ketchup": 0.89, "passierte tomaten": 0.65, "gehackte tomaten": 0.65, "stückige tomaten": 0.65, "kichererbsen": 0.79, "speisestärke": 0.79, "senf": 0.79, "kidneybohnen": 0.69, "mayonnaise": 1.69, "mayo": 1.69, "pesto": 1.99, "suppe": 1.35, "backpulver": 0.45, "hefe": 0.49, "oliven": 1.19, "kokosmilch": 1.19, "konserven": 0.95, "paniermehl": 1.49, "semmelbrösel": 1.49, "gewürzgurken": 1.79, "apfelmus": 0.75, "schokolade": 1.29, "cracker": 1.29, "cashews": 1.29, "süßigkeiten": 1.29, "chips": 1.19, "kartoffelchips": 1.19, "flips": 0.79, "gummibärchen": 0.79, "bonbons": 0.79, "kekse": 1.39, "keks": 1.39, "waffeln": 1.39, "nüsse": 2.49, "cashewkerne": 2.49, "pralinen": 2.49, "erdnüsse": 0.69, "salzstangen": 0.69, "mandeln": 1.25, "studentenfutter": 1.69, "lebkuchen": 1.69, "riegel": 1.59, "müsliriegel": 1.59, "popcorn": 0.99, "rosinen": 0.99, "reiswaffeln": 0.99, "kaugummi": 1.55, "milch": 0.95, "hafermilch": 0.9, "butter": 0.99, "frischkäse": 0.99, "margarine": 0.79, "schmand": 0.79, "joghurt": 0.89, "jogurt": 0.89, "mozzarella": 0.89, "pudding": 0.89, "schlagsahne": 0.89, "sahne": 0.89, "crème fraîche": 0.89, "creme fraiche": 0.89, "quark": 0.69, "käse": 1.99, "kräuterbutter": 1.99, "feta": 1.59, "parmesan": 2.99, "gouda": 1.65, "saure sahne": 0.59, "skyr": 1.49, "tortellini": 1.49, "gnocchi": 1.49, "ei": 2.99, "eier": 2.99, "buttermilch": 0.89, "kefir": 0.89, "tofu": 2.29, "hummus": 0.79, "pizzateig": 0.99, "blätterteig": 0.99, "körniger frischkäse": 1.29, "reibekäse": 1.29, "kräuterquark": 1.29, "fleisch": 4.99, "hackfleisch": 4.99, "hack": 4.99, "hähnchen": 4.99, "hähnchenbrust": 4.99, "hähnchenbrustfilet": 4.99, "pute": 5.59, "putenbrust": 2.39, "steak": 5.99, "rind": 5.99, "schnitzel": 4.49, "schwein": 4.49, "kassler": 4.49, "gulasch": 7.79, "wurst": 1.29, "aufschnitt": 1.29, "leberwurst": 1.29, "würstchen": 1.99, "mett": 1.99, "bratwurst": 2.79, "fleischwurst": 2.79, "salami": 1.79, "schinken": 1.59, "speck": 1.59, "lachs": 3.99, "garnelen": 3.99, "fisch": 3.99, "räucherlachs": 4.29, "leberkäse": 3.79, "eis": 2.49, "eiscreme": 2.49, "speiseeis": 2.49, "pizza": 2.99, "tiefkühlpizza": 2.99, "fischstäbchen": 2.99, "pommes": 1.69, "kroketten": 1.69, "tiefkühlgemüse": 1.69, "rahmspinat": 0.89, "eiswürfel": 1.29, "rösti": 2.29, "wasser": 0.29, "mineralwasser": 0.29, "sprudel": 0.29, "saft": 1.29, "apfelsaft": 1.29, "orangensaft": 2.45, "schorle": 0.79, "apfelschorle": 0.79, "eistee": 0.79, "cola": 0.49, "limo": 0.49, "limonade": 0.49, "bier": 0.49, "radler": 0.49, "energy": 0.49, "wein": 2.49, "weißwein": 2.49, "rotwein": 2.49, "sirup": 2.49, "sekt": 2.75, "rum": 6.99, "wodka": 6.99, "gin": 6.99, "whisky": 7.99, "glühwein": 1.99, "shampoo": 1.35, "duschgel": 0.69, "seife": 0.65, "schwamm": 0.65, "schwämme": 0.65, "zahnpasta": 1.75, "zahnbürste": 0.99, "zahnbürsten": 0.99, "wattestäbchen": 0.99, "wattepads": 0.99, "deo": 0.75, "creme": 1.25, "handcreme": 1.25, "sonnencreme": 3.99, "rasierer": 3.99, "tampons": 2.75, "binden": 1.49, "windeln": 4.19, "feuchttücher": 0.95, "spülmittel": 0.95, "pflaster": 1.29, "babybrei": 1.29, "servietten": 1.29, "taschentücher": 0.85, "reiniger": 0.85, "putzmittel": 0.85, "mundspülung": 1.99, "kerzen": 1.99, "glühbirne": 1.99, "glühbirnen": 1.99, "haarspray": 1.15, "gefrierbeutel": 1.15, "müllbeutel": 1.15, "müllsäcke": 1.15, "toilettenpapier": 3.75, "klopapier": 3.75, "küchenrolle": 2.65, "küchenpapier": 2.65, "spülmaschinentabs": 6.49, "spültabs": 6.49, "waschmittel": 4.69, "weichspüler": 2.19, "alufolie": 2.89, "frischhaltefolie": 0.79, "batterien": 2.99, "katzenfutter": 0.35, "hundefutter": 0.79, "katzenstreu": 3.95, "entkalker": 1.49, "klarspüler": 1.49};
+// "2x Milch" und "2 Milch" zählen doppelt; "6 Eier", "3 Bananen", "500 g Hack" sind eine Packung
+function qty(name) {
+  const m = norm(name).match(/^(\d{1,2})\s*(x\s*)?(?=[^\d\s.,])/);
+  if (!m || (!m[2] && (/^\d+\s*(kg|g|ml|l|liter|er)(\s|$|-)/.test(norm(name)) || /(^|\s)eier/.test(norm(name)) || classify(name) === 'obst'))) return 1;
+  return Math.max(1, +m[1]);
+}
+const estimate = name => PRICE[keyOf(core(name))?.[0]] ?? (classify(name) === 'tk' ? 1.99 : null);
+// Reihenfolge: eigener Preis, Angebotspreis, Richtwert. v = null: unbekannt
+function priceOf(i, own = {}, offerPrice = null) {
+  const o = i.op ?? offerPrice, m = own[core(i.name)], e = m ?? o ?? estimate(i.name);
+  return { v: e == null ? null : Math.round(e*qty(i.name)*100)/100, est: m == null && o == null };
+}

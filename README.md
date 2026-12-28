@@ -1,0 +1,22 @@
+# Einkaufsliste
+
+Einkaufsliste für ALDI Süd: sortiert nach Laufweg, mit ungefähren Preisen und Wochenangeboten. Läuft im Browser, ohne Anmeldung.
+
+## Webseite einschalten
+
+1. **Settings → Pages → Source: GitHub Actions**. Im Gratis-Tarif muss das Repository öffentlich sein.
+2. **Actions → Angebote laden und Seite veröffentlichen → Run workflow**.
+
+Danach lädt der Workflow jeden Montag die neuen Angebote und veröffentlicht die Seite.
+
+## Gemeinsam nutzen (optional)
+
+1. In [Firebase](https://console.firebase.google.com) ein Projekt anlegen und eine **Realtime Database** erstellen.
+2. Unter **Regeln** den Inhalt von `datenbank-regeln.json` einfügen und veröffentlichen.
+3. In der App unter **Laufweg** die Datenbank-Adresse eintragen, **Verbinden**, dann **Link teilen**.
+
+Wer den Link hat, kann die Liste lesen und ändern. Den Link nicht in dieses Repository schreiben.
+
+## Ändern
+
+`index.html` wird erzeugt. Änderungen in `quelle/` machen, dann dort `node test.js && python3 build_web.py` ausführen.

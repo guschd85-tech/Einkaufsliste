@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "lists": {
+      "$id": {
+        ".read": "$id.length >= 20",
+        ".write": "$id.length >= 20"
+      }
+    }
+  }
+}
