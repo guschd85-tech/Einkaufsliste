@@ -9,7 +9,7 @@ s = re.sub(r'<meta name="claude:search".*?>\n', '', s)
 a = s.index('<script type="module">const h=self.claude'); s = s[:a] + s[s.index('</script>', a)+9:]
 r('content="width=device-width,initial-scale=1">', '''content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#ffcf33"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">''')
 r('</section></main>', ''' <h2>Gemeinsam nutzen</h2>
  <div id="shoff"><p>Verbinde eine eigene kostenlose Firebase-Datenbank, dann teilst du die Liste per Link. Ohne Verbindung bleibt alles auf diesem Gerät.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>

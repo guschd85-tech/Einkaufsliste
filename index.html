@@ -2,27 +2,28 @@
 <html lang="de"><head><meta charset="utf-8"><title>Einkaufsliste</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#ffcf33"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14121f);--ink:light-dark(#1b1533,#f5f2ff);--mute:light-dark(#5a5570,#b6b0cc);--line:light-dark(#dcd8e8,#3a3552);--soft:light-dark(#f2f0f8,#231f35);--red:light-dark(#c4212f,#ff8a8f);--field:light-dark(#fff,#1d1a2c);--acc:#ffcf33;--c:light-dark(#66708a,#a3adc6)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14121f);--ink:light-dark(#1b1533,#f5f2ff);--mute:light-dark(#5a5570,#b6b0cc);--line:light-dark(#dcd8e8,#3a3552);--soft:light-dark(#f2f0f8,#231f35);--red:light-dark(#c4212f,#ff8a8f);--field:light-dark(#fff,#1d1a2c);--acc:#1554d1;--c:light-dark(#66708a,#a3adc6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Eine Farbe je Abteilung */
 [data-d=obst],[data-d=r-gesund]{--c:light-dark(#1b8f45,#5fd48a)}[data-d=brot],[data-d=r-gesicht]{--c:light-dark(#b96a00,#ffb454)}[data-d=fruehstueck],[data-d=r-food]{--c:light-dark(#93562a,#dda579)}[data-d=vorrat],[data-d=r-haar]{--c:light-dark(#d2450c,#ff9466)}[data-d=suesses],[data-d=r-make]{--c:light-dark(#cf2b84,#ff85c0)}[data-d=kuehl],[data-d=r-dusche]{--c:light-dark(#1475c4,#6fbcff)}[data-d=fleisch],[data-d=r-baby]{--c:light-dark(#cc2936,#ff8a8f)}[data-d=tk],[data-d=r-zahn]{--c:light-dark(#0a8494,#56d5e4)}[data-d=getraenke],[data-d=r-rasur]{--c:light-dark(#5f45d6,#ab9bff)}[data-d=drogerie],[data-d=r-papier]{--c:light-dark(#9a37b8,#dd90f3)}[data-d=haushalt],[data-d=r-wasch]{--c:light-dark(#0c8274,#53d3c2)}
-body[data-v=angebote]{--acc:#ff7d66}body[data-v=laufweg]{--acc:#45d9ab}
+/* Kopf in der Farbe des Marktes; --acc setzt das Skript */
+body{--on:#fff;--logo:#fff}body[data-s=penny]{--on:#1b1533;--logo:#cd1414}
 *,:before,:after{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Outfit',system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
 .w{max-width:760px;margin:auto;padding-inline:18px}
-header{background:var(--acc);color:#1b1533;padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
+header{background:var(--acc);color:var(--on);padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
 header .w{position:relative}
-header svg{position:absolute;right:14px;top:-14px;width:132px;height:96px}
+header svg{position:absolute;right:18px;top:0;width:126px;height:96px;color:var(--logo)}
 h1{font-size:36px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
 header p{margin:6px 0 20px;line-height:1.25}
 #store{display:block;width:auto;min-height:44px;margin-top:10px;padding:6px 40px 6px 16px;border:0;font-weight:700;font-size:19px;color:#fff;-webkit-appearance:none;appearance:none;background:#1b1533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") right 15px center/14px no-repeat}
 nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
-nav a[aria-current]{background:var(--acc);color:#1b1533}
+nav a[aria-current]{background:#fff;color:#1b1533}
 h2{font-size:24px;line-height:1.15;margin:30px 0 10px;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:16px;padding:8px 18px;font-weight:600;background:var(--soft);cursor:pointer}
@@ -52,7 +53,7 @@ ul,ol{list-style:none;margin:0;padding:0}
 .it .m{flex:none;font-size:16px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
 .it .e{flex:none;width:48px;padding:0;background:none;color:var(--mute);font-size:22px}
 .bar{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;background:light-dark(#1b1533,#3a3163);color:#fff;border-radius:24px;padding:12px 0;z-index:2;box-shadow:0 8px 28px #0006}
-.bar .w{display:flex;align-items:center;gap:10px;padding-inline:18px 12px}.bar button{padding-inline:14px;background:var(--acc);color:#1b1533}.bar b{flex:1;font-size:19px;font-weight:700;line-height:1.2}.bar b small{display:block;font-size:14px;font-weight:400;color:#d6d0ee}
+.bar .w{display:flex;align-items:center;gap:10px;padding-inline:18px 12px}.bar button{padding-inline:14px;background:var(--acc);color:var(--on)}.bar b{flex:1;font-size:19px;font-weight:700;line-height:1.2}.bar b small{display:block;font-size:14px;font-weight:400;color:#d6d0ee}
 #toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
 #toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
 .of{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 14px;padding:13px 14px;width:100%;text-align:left;font-weight:400;align-items:center}
@@ -65,10 +66,10 @@ ul,ol{list-style:none;margin:0;padding:0}
 a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
 dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
 label{display:block;font-weight:600;margin:12px 0 5px}
-@media(max-width:379px){h1{font-size:32px}header svg{width:96px;height:70px;top:-6px}}
+@media(max-width:379px){h1{font-size:32px}header svg{width:92px;height:84px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
-<header><div class="w"><svg viewBox="0 0 132 96" aria-hidden="true"><path d="M4 62a34 34 0 0 1 68 0z" transform="rotate(-18 38 62)" fill="#ff8a1f"/><path d="M11 62a27 27 0 0 1 54 0z" transform="rotate(-18 38 62)" fill="#ffe3a8"/><path d="M38 60V37M38 60 20 47M38 60l18-13" transform="rotate(-18 38 62)" stroke="#ff8a1f" stroke-width="3.5" stroke-linecap="round"/><circle cx="96" cy="62" r="29" fill="#e2333f"/><path d="M96 91a29 29 0 0 0 27-39 31 31 0 0 1-49 29 29 29 0 0 0 22 10z" fill="#b71f33"/><path d="M96 36c-6-8-14-8-19-5 4 6 9 8 14 8-3 4-3 8-1 11 5-2 7-6 8-10 4 4 9 6 14 4-1-6-6-9-11-9 4-3 6-7 5-12-6 1-9 6-10 13z" fill="#14804a"/></svg><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><p>sortiert nach deinem Weg</p>
+<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><p>sortiert nach deinem Weg</p>
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
@@ -87,6 +88,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
  <div id="shon" hidden><p>Diese Liste ist gemeinsam. Wer den Link hat, kann sie lesen und ändern.</p><div class="row"><button class="p" id="shlink">Link teilen</button><button class="x" id="shend">Verknüpfung lösen</button></div></div>
  <p class="note" id="shmsg" role="status"></p>
 </section></main>
+<footer class="w note"><p>Private App, nicht von ALDI SÜD, PENNY oder Rossmann. Logos und Marken gehören den jeweiligen Unternehmen.</p></footer>
 <div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish">Einkauf beenden</button></div></div>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 <dialog id="dlg"><h3>Artikel bearbeiten</h3><label for="en">Name</label><input id="en" maxlength="120"><label for="ed">Abteilung</label><select id="ed"></select><label for="epr">Preis pro Packung in €</label><input id="epr" inputmode="decimal" autocomplete="off"><p class="note" id="eh">Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.</p><div class="row"><button class="p" id="es">Sichern</button><button id="ec">Abbrechen</button><button class="x" id="ex">Löschen</button></div></dialog>
@@ -157,11 +159,15 @@ window.webReady=(async()=>{
 }
 </script>
 <script>{
+// Logos: ALDI Süd und Rossmann aus simple-icons 16.42.0, PENNY von penny.de. Marken der jeweiligen Unternehmen.
 // Läden im Auswahlmenü. Neuer Laden: hier eintragen, Angebote in angebote.py ergänzen.
 const STORES = {
-  aldi: { name: 'ALDI Süd', url: 'https://www.aldi-sued.de/angebote' },
-  penny: { name: 'PENNY', url: 'https://www.penny.de/angebote' },
-  rossmann: { name: 'Rossmann', url: 'https://www.rossmann.de/de/angebote', manual: true }
+  aldi: { name: 'ALDI Süd', color: '#1554d1', box: '0 0 24 24', logo: 'M18.164 10.92c-.243-.558-.558-.655-1.044-.655h-4.368l-.412 1.189a.727.727 0 0 1-.097.243h5.533c.315 0 .582.048.8.315h.049c0 .024-.437-1.02-.461-1.092zm-.898-2.135c-.243-.51-.534-.583-1.02-.583h-2.79l-.485 1.432h3.955c.364 0 .631.049.825.315h.049s-.486-1.043-.534-1.164zm-.874-2.063c-.267-.534-.534-.582-1.019-.582h-1.238l-.485 1.43h2.403c.34 0 .63.049.825.316h.048c0-.025-.485-1.02-.534-1.165zM9.355 3.519c-.68 0-.97.485-1.238 1.237L5.424 12.74h.68c.679 0 .97-.485 1.237-1.237l2.354-6.94c.194-.607.485-.947.922-.996V3.52zm4.416-.025c-.679 0-.97.486-1.237 1.238l-2.354 6.916c-.194.607-.461.947-.898.995v.049h1.213c.68 0 .971-.486 1.238-1.238l2.354-6.916c.194-.607.485-.946.922-.995v-.049zm-2.208 0c-.68 0-.97.486-1.237 1.238l-2.33 6.94c-.194.607-.461.947-.898.995v.049h1.213c.68 0 .971-.485 1.238-1.238l2.354-6.916c.194-.606.485-.946.922-.995V3.52c-.218-.025-1.213-.025-1.262-.025zm.364 16.842c-.558 0-.655-.243-.655-.825v-.923h.461v1.044c0 .267.024.388.218.388.17 0 .219-.097.219-.388v-1.044h.437v.923c0 .63-.17.825-.68.825zm.316-1.917a.217.217 0 0 1-.219-.219c0-.121.097-.242.219-.242.121 0 .218.12.218.242a.217.217 0 0 1-.218.219zm-.631 0a.217.217 0 0 1-.219-.219c0-.121.097-.242.219-.242.121 0 .218.12.218.242a.217.217 0 0 1-.218.219zm1.31 1.868v-1.699h.485c.607 0 .874.122.874.85s-.267.85-.874.85zm.558-.291c.243 0 .34-.146.34-.558 0-.388-.097-.558-.34-.558h-.097v1.116zm-3.154.34c-.267 0-.461-.049-.559-.073l.073-.316c.17.049.291.073.389.073.12 0 .266-.024.266-.17 0-.097-.12-.17-.242-.242h-.024c-.195-.122-.413-.243-.413-.51 0-.315.218-.485.63-.485.22 0 .34.024.51.073l-.072.29a.924.924 0 0 0-.364-.072c-.146 0-.243.048-.243.17 0 .097.121.17.267.242h.024c.194.122.437.243.437.51 0 .316-.218.51-.68.51zM8.36 17.569c-.049-.194-.121-.534-.17-.68H6.855c-.048.146-.12.486-.17.68H5.497c.51-1.601.728-2.257 1.31-3.688h1.457c.558 1.407.8 2.087 1.31 3.688zm-1.335-1.456h.995c-.145-.485-.412-1.31-.485-1.553-.097.219-.364 1.044-.51 1.553zm3.834 1.456c-.63 0-.97-.364-.97-.995v-2.693h1.116v2.475c0 .315.097.388.413.388h1.092l.17.825zm6.334-3.688h1.116v3.688h-1.116zm-4.077 3.688v-3.688h1.53c1.14 0 1.916.46 1.916 1.82 0 1.31-.63 1.868-1.868 1.868zm1.117-.8h.315c.68 0 .946-.316.946-1.068 0-.728-.34-1.02-.995-1.02h-.266zm5.532 4.732c0 .17-.145.29-.29.29H4.55a.295.295 0 0 1-.291-.29V2.475c0-.17.145-.291.291-.291h14.924c.17 0 .291.146.291.291zM4.065 1.626a.383.383 0 0 0-.389.388v19.948c0 .218.17.388.389.388h15.87c.219 0 .389-.17.389-.388V2.014a.383.383 0 0 0-.389-.388zM2.803 0a.808.808 0 0 0-.801.8v22.4c0 .436.364.8.8.8h18.395a.808.808 0 0 0 .801-.8V.8c0-.436-.364-.8-.8-.8zm.704.946h17.01a.54.54 0 0 1 .535.534l-.025 21.04a.539.539 0 0 1-.534.534H3.507a.539.539 0 0 1-.534-.534V1.48a.54.54 0 0 1 .534-.534z',
+    url: 'https://www.aldi-sued.de/angebote' },
+  penny: { name: 'PENNY', color: '#ffd207', box: '0 0 165 32', logo: 'M164.788 24.983c0 3.592-3.053 6.512-6.812 6.512-3.758 0-6.812-2.92-6.812-6.512 0-3.593 3.054-6.513 6.812-6.513 3.817.056 6.812 2.92 6.812 6.513 M14.095 15.158h2.525c2.877 0 4.64-1.684 4.933-3.818.293-1.852-1.057-3.817-3.759-3.817h-2.408zm127.79-4.38L147.64.45h13.214l-19.967 30.204h-13.449l6.401-8.646-7.341-20.94-4.991 29.586h-10.571l-6.519-13.98-2.349 13.98H91.497L96.607.449h10.864l6.284 13.53 2.29-13.53h23.138zM92.378.45l-5.11 30.204h-10.57l-6.519-13.98-2.35 13.98H57.26L62.369.449h10.864l6.284 13.53 2.29-13.53zM20.848 0c7.341 0 12.274 3.761 12.333 9.88L34.767.45h23.96l-1.292 7.634H44.75l-.646 3.593h11.452l-1.292 7.58H42.812l-.646 3.76h12.861l-1.292 7.636H29.657l2.76-16.337c-1.879 5.277-6.93 8.42-13.507 8.42h-6.049l-1.35 7.917H0L5.168 0z',
+    url: 'https://www.penny.de/angebote' },
+  rossmann: { name: 'Rossmann', color: '#c3002d', box: '0 0 24 24', logo: 'M12 0C5.391 0 0 5.391 0 12s5.391 12 12 12 12-5.391 12-12S18.609 0 12 0m0 2.088a9.93 9.93 0 0 1 7.477 3.39H16l.348-.607c.347-.783-.958-1.392-1.393-.61l-.607 1.218H4.52C6.435 3.392 9.131 2.088 12 2.088m8.434 4.695A10.07 10.07 0 0 1 21.912 12c0 4.087-2.522 7.653-6.174 9.13l-3.912-3.911q-.13-.131 0-.262l1.39-2.783c.088-.087.174-.174.26-.174h2.436c.087 0 .088.087.088.174l-.697 1.478s0 .174.088.174l.869.61c.087.087.175-.001.261-.088l.956-2.26c.087-.087.174-.174.261-.174h.87s.087 0 .087.174L18 15.652s-.001.174.086.174l.957.61c.087.087.173-.001.26-.088 0-.087 1.045-2.26 1.045-2.434.26-.609.172-1.652-1.045-1.652h-1.39a.19.19 0 0 1-.175-.174v-4.61q0-.26.262-.26zm-16.782.088s9.13.434 9.217.434.26 0 .26.174c.087.173.87 2.174.957 2.261s.087.348-.348.348H4.87a1.15 1.15 0 0 0-1.13 1.13v3.305c0 .261.086.522.173.696.261.26.696.433.783.433.087.087.174.001.174-.086v-4.261c0-.087.087-.174.174-.174H6s.173 0 .086.088c-.348.435-.434.87-.434 1.652 0 1.217.87 1.999 1.217 2.26 0 0 .087.087 0 .174S6 17.044 6 17.13q-.13.131 0 .262l4.348 4.26c-4.696-.87-8.174-4.87-8.174-9.653 0-1.913.522-3.65 1.478-5.129M9.912 14h.957s.173 0 .086.174-1.39 2.696-1.39 2.783v.174l4.52 4.435c-.52.174-1.042.173-1.564.26l-4.435-4.433c-.087-.087 0-.175 0-.262s1.48-2.87 1.566-2.957c0-.087.086-.174.26-.174',
+    url: 'https://www.rossmann.de/de/angebote', manual: true }
 };
 // Abteilungen in der Start-Reihenfolge (Annahme, kein offizieller Lageplan)
 const MARKT = [
@@ -342,7 +348,8 @@ function drawOffers(){
     return l.length?`<h2>Ab ${esc(day(o.from))}</h2><div class="ofs">${l.map(i=>`<button class="of" data-d="${esc(words()[core(tidy(i.name))]??i.dept??offerDept(i.name,words()))}" data-o="${esc(tidy(i.name))}" data-p="${esc(i.price)}" aria-pressed="false">${plus}<b>${esc(tidy(i.name))}</b><small>${esc(i.info)}</small><span class="pr">${euro(i.price)}${i.old?`<s>${euro(i.old)}</s>`:''}</span></button>`).join('')}</div>`:''}).join('');
   $('offers').innerHTML=(c?h:'<p>Kein Angebot passt zur Suche.</p>')+`<p class="note">Stand ${esc(day(cur[0].fetched))}. Preise ohne Gewähr, Auswahl je Filiale verschieden. <a class="l" href="${STORES[store].url}">Quelle: ${STORES[store].name}</a></p>`;marks()}
 const view=()=>['angebote','laufweg'].find(v=>v===location.hash.slice(1).split('~')[0])||'liste';
-function show(){const v=document.body.dataset.v=view();for(const a of document.querySelectorAll('nav a')){const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();drawOffers()}
+function show(){const v=view(),t=STORES[store];document.body.dataset.s=store;document.body.style.setProperty('--acc',t.color);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.color);
+  $('logo').setAttribute('viewBox',t.box);$('logo').firstChild.setAttribute('d',t.logo);for(const a of document.querySelectorAll('nav a')){const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();drawOffers()}
 function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
 const newId=()=>'items/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const strip=({p,...v})=>v;
