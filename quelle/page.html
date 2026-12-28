@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Outfit',syst
 .w{max-width:760px;margin:auto;padding-inline:18px}
 header{background:var(--acc);color:var(--on);padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
 header .w{position:relative}
-header svg{position:absolute;right:18px;top:0;width:126px;height:96px;color:var(--logo)}
+#home{position:absolute;right:18px;top:0;width:126px;height:96px;color:var(--logo);border-radius:14px}#logo{display:block;width:100%;height:100%}#home:active{opacity:.7}
 h1{font-size:25px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
 header p{margin:6px 0 20px;line-height:1.25}
 #store{display:block;width:auto;min-height:44px;margin-top:10px;padding:6px 40px 6px 16px;border:0;font-weight:700;font-size:19px;color:#fff;-webkit-appearance:none;appearance:none;background:#1b1533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") right 15px center/14px no-repeat}
@@ -81,10 +81,10 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--m);margin-right:5px}
 .br{padding:7px 0}.br div{display:flex;justify-content:space-between;gap:10px}.br b{font-weight:600}.br .tr{justify-content:flex-start;gap:2px;height:16px;margin-top:4px}.tr i{background:var(--m);min-width:3px}.tr i:last-child{border-radius:0 4px 4px 0}
 .buy{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;margin-top:6px;font-weight:400}.buy small{display:block;color:var(--mute);font-size:14px}.buy span:first-child{flex:1}.buy b{flex:none;font-weight:700}
-@media(max-width:379px){h1{font-size:23px}header svg{width:92px;height:84px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
+@media(max-width:379px){h1{font-size:23px}#home{width:92px;height:84px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
-<header><div class="w"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><p id="sub"></p>
+<header><div class="w"><a id="home" target="_blank" rel="noopener"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg></a><h1>Einkaufsliste</h1><select id="store" aria-label="Laden wählen"></select><p id="sub"></p>
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
@@ -173,6 +173,7 @@ function drawOffers(){if(isOwn())return;
   $('offers').innerHTML=(c?h:'<p>Kein Angebot passt zur Suche.</p>')+`<p class="note">Stand ${esc(day(cur[0].fetched))}. Preise ohne Gewähr, Auswahl je Filiale verschieden. <a class="l" href="${STORES[store].url}">Quelle: ${STORES[store].name}</a></p>`;marks()}
 const view=()=>isOwn()?'liste':['angebote','laufweg'].find(v=>'#'+v===location.hash)||'liste';
 function show(){const me=isOwn(),v=view(),t=me?BOX:STORES[store];document.body.dataset.s=me?'eigen':store;document.body.toggleAttribute('data-own',me);$('sub').textContent=me?'eigene Liste, ohne Preise':'sortiert nach deinem Weg';document.body.style.setProperty('--acc',t.color);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.color);
+  if(t.home){$('home').href=t.home;$('home').setAttribute('aria-label',`Webseite von ${t.name} öffnen`)}else for(const a of['href','aria-label'])$('home').removeAttribute(a);
   $('logo').setAttribute('viewBox',t.box);$('logo').firstChild.setAttribute('d',t.logo);for(const a of document.querySelectorAll('nav a')){const on=a.hash==='#'+v;$('v-'+a.hash.slice(1)).hidden=!on;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}draw();if(!me)drawOffers()}
 function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:4000)}
 const newId=(c='items/')=>c+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
