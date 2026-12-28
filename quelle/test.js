@@ -1,6 +1,6 @@
 const assert=require('assert');
 const f=require('fs').readFileSync(__dirname+'/logic.js','utf8');
-const m=new Function(f+';return{classify,parse,learn,spendTable,arrange,amount,amountText,exactText,ingredients,addAmount,qty,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
+const m=new Function(f+';return{classify,spoken,parse,learn,spendTable,arrange,amount,amountText,exactText,ingredients,addAmount,qty,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
 const c={'Apfelsaft':'getraenke','2x Milch':'kuehl','Hafermilch':'kuehl','Reis':'vorrat','Eis':'tk','6 Eier':'kuehl','Kartoffelchips':'suesses','Passierte Tomaten':'vorrat','Tomaten':'obst','500 g Hackfleisch':'fleisch','TK Erbsen':'tk','Eistee':'getraenke','Joghurt mit Erdbeeren':'kuehl','Erdnussbutter':'fruehstueck','Klopapier':'haushalt','Toilettenpapier 3-lagig':'haushalt','Sonnencreme':'drogerie','Olivenöl':'vorrat','Glühbirne':'haushalt','Bananen':'obst','Vollkornbrot':'brot','Katzenfutter':'haushalt','Kaffee':'fruehstueck','Crème fraîche':'kuehl','Buntstifte':'sonst'};
 for(const[k,v]of Object.entries(c)){const g=m.classify(k);if(g!==v)console.log('FALSCH',k,g,'erwartet',v)}
 assert.equal(m.classify('Buntstifte',{'buntstifte':'haushalt'}),'haushalt');
@@ -37,3 +37,10 @@ for(const [n,s] of Object.entries(RZ)){const z=m.ingredients(s);assert.equal(z.l
 for(const s of Object.values(RZ))for(const f of[1/4,3/4,1.5])for(const i of m.ingredients(s)){const x=i.n==null?null:i.n*f,y=m.amount(m.exactText(x,i.u));if(x!=null){assert.equal(y.u,i.u);assert.equal(m.amountText(y.n/f,y.u),m.amountText(i.n,i.u),i.name+f)}}
 assert.equal(m.classify('Salsiccia'),'fleisch');
 console.log('Rezepte ok');
+
+const S=(t,...x)=>assert.deepEqual(m.spoken(t),x,t);
+S('Milch, Brot und Eier.','Milch','Brot','Eier');S('Milch Brot Butter','Milch','Brot','Butter');S('Milch zwei Butter','Milch','2 Butter');
+S('Ich brauche noch zwei Milch und eine Packung Nudeln bitte','2 Milch','1 Packung Nudeln');S('ein halbes Kilo Hackfleisch','500 g Hackfleisch');S('1,5 Liter Cola','1,5 Liter Cola');
+S('Setze Milch und Käse auf die Einkaufsliste','Milch','Käse');S('gehackte Tomaten und passierte Tomaten','Gehackte Tomaten','Passierte Tomaten');S('drei Kilo Kartoffeln','3 kg Kartoffeln');
+S('Butter Komma Mehl','Butter','Mehl');S('eine Gurke','Gurke');S('6 Eier milch Milch','6 Eier','Milch');S('und bitte');S('');S('Hundeleckerli weich','Hundeleckerli weich');S('Joghurt mit Erdbeeren','Joghurt mit Erdbeeren');
+console.log('Sprache ok');

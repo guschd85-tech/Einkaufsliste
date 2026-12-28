@@ -72,6 +72,33 @@ function parse(text) {
   return text.split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•◦–]\s*)?(?:\[[ xX]?\]\s*)?/,'').trim().slice(0,120))
     .filter(l => l && !seen.has(norm(l)) && seen.add(norm(l)));
 }
+// Gesprochenes in einzelne Artikel zerlegen: „zwei Milch, Brot und ein halbes Kilo Hack“
+const ZAHL = { zwei:2, drei:3, vier:4, fünf:5, sechs:6, sieben:7, acht:8, neun:9, zehn:10, elf:11, zwölf:12 };
+const EINHEIT = 'kg|g|gramm|kilo|l|liter|ml|packung(?:en)?|päckchen|dosen?|flaschen?|becher|bund|kisten?|gl[aä]s(?:er)?|tüten?|beutel|tafeln?|netz|stück';
+function spoken(text) {
+  const known = new Set(KEYS.map(k => k[0])), out = [], isKnown = w => known.has(w?.toLowerCase());
+  const t = text.replace(/(?<!\d)[,.;!?]|[,.;!?](?!\d)/g,'\n').replace(/\s+(?:und|sowie|dann|außerdem|komma)(?=\s)/gi,'\n');
+  for (let part of t.split('\n')) {
+    let old; part = part.trim();
+    do { old = part; part = part
+      .replace(/^(?:und|dann|bitte|noch|auch|außerdem|komma|(?:ich|wir) (?:brauchen?|möchten?|wollen?|will|kaufen?)|setze?|schreibe?|packe?|füge)(?:\s+|$)/i,'')
+      .replace(/(?:^|\s+)(?:bitte|hinzu|hinzufügen|dazu|kaufen|(?:mit )?auf die (?:einkaufs)?liste(?: setzen| schreiben)?)$/i,'').trim();
+    } while (part !== old);
+    part = part.replace(/(^|\s)(?:ein(?:en?)? )?halbe[sn]? (?:kilo|kg)(?=\s)/gi,'$1500 g').replace(/(^|\s)(?:ein(?:en?)? )?halbe[rn]? liter(?=\s)/gi,'$1500 ml')
+      .replace(/(^|\s)(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)(?=\s)/gi,(_,b,z) => b + ZAHL[z.toLowerCase()])
+      .replace(new RegExp(`(^|\\s)ein(?:en?)? (?=(?:${EINHEIT})\\s)`,'gi'),'$11 ').replace(/(^|\s)(?:ein(?:en?)?|etwas)\s+/gi,'$1')
+      .replace(/(\d) kilo(?=\s)/gi,'$1 kg');
+    // iOS setzt oft keine Kommas: zwischen zwei bekannten Artikeln trennen („Milch Brot 2 Butter“)
+    const w = part.split(/\s+/).filter(Boolean); let cur = [];
+    w.forEach((x, i) => {
+      const n = /^\d/.test(x) ? (new RegExp(`^(?:${EINHEIT})$`,'i').test(w[i+1]) ? w[i+2] : w[i+1]) : x;
+      if (i && isKnown(w[i-1]) && isKnown(n)) { out.push(cur.join(' ')); cur = []; }
+      cur.push(x);
+    });
+    out.push(cur.join(' '));
+  }
+  return parse(out.map(x => x && x[0].toUpperCase() + x.slice(1)).join('\n'));
+}
 // wins['a>b'] = wie oft a vor b besucht wurde; ältere Einkäufe verlieren an Gewicht
 function learn(wins, visited) {
   const out = {};

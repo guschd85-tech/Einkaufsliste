@@ -29,7 +29,8 @@ input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px so
 ::placeholder{color:var(--mute);opacity:1}
 textarea{min-height:104px;resize:vertical;display:block}
 :focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
-form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}
+form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}form.add .fld{position:relative;flex:1;min-width:0;display:flex}form.add .fld input{padding-right:52px}
+#mic{position:absolute;right:4px;top:50%;translate:0 -50%;width:44px;min-height:44px;height:44px;padding:0;border-radius:14px;background:none;color:inherit;display:grid;place-items:center}#mic svg{width:22px}#mic[aria-pressed=true]{background:#e0222e;color:#fff;animation:puls 1.2s infinite}@keyframes puls{50%{box-shadow:0 0 0 6px #e0222e55}}@media(prefers-reduced-motion:reduce){#mic{animation:none!important}}
 details{border-radius:18px;background:var(--soft);margin:10px 0 16px}summary{padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px}
 details>div{padding:0 18px 18px}details p{margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -109,7 +110,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
- <form class="add" id="addform"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button class="p">Dazu</button></form>
+ <form class="add" id="addform"><span class="fld"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button type="button" id="mic" aria-label="Artikel einsprechen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button></span><button class="p">Dazu</button></form>
  <details id="imp"><summary>Mehrere Artikel auf einmal</summary><div><p>Ein Artikel pro Zeile, getippt oder eingefügt.</p><textarea id="paste" aria-label="Mehrere Artikel, einer pro Zeile" placeholder="Milch&#10;Brot&#10;Bananen"></textarea><div class="row"><button class="p" id="take">Übernehmen</button></div></div></details>
  <p class="note" id="sync" role="status"></p>
  <button id="auto" hidden>Wieder nach Laufweg sortieren</button>
@@ -214,10 +215,25 @@ function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastCh
 let lastId=0; // aufsteigend, damit eigene Listen die Eingabereihenfolge halten
 const newId=(c='items/')=>c+(lastId=Math.max(Date.now(),lastId+1)).toString(36)+Math.random().toString(36).slice(2,8);
 const strip=({p,...v})=>v;
-function add(names){const have=new Set(items().map(i=>norm(i.name))),ch={};let k=0;
-  for(const n of names)if(!have.has(norm(n))){have.add(norm(n));ch[newId()]={store,name:n,dept:classify(n,words()),at:null};k++}
+function add(names,back={}){const have=new Set(items().map(i=>norm(i.name))),ch={};let k=0;
+  for(const n of names)if(!have.has(norm(n))){have.add(norm(n));const p=newId();ch[p]={store,name:n,dept:classify(n,words()),at:null};back[p]=null;k++}
   if(k)put(ch);return k}
-$('addform').onsubmit=e=>{e.preventDefault();const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
+// Spracheingabe. Wo der Browser sie nicht zulässt (z. B. iPhone-App vom Home-Bildschirm), hilft das Diktat der Tastatur
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,noRec=!Rec,dikt=false;
+function said(t){const n=spoken(t),back={};if(!n.length)return toast('Nichts verstanden. Bitte nochmal versuchen.');
+  const k=add(n,back);k?toast(`Dazu: ${Object.keys(back).map(p=>get(p).name).join(', ')}`,back):toast('Steht schon auf der Liste.')}
+function dictate(){dikt=true;$('add').focus();toast('Tippe auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.')}
+$('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
+  const r=rec=new Rec(),f=$('add'),alt=f.value;let txt='',err='',los=false,t;const wait=ms=>{clearTimeout(t);t=setTimeout(()=>{if(!txt&&!los)err='service-not-allowed';try{r.stop()}catch{}t=setTimeout(end,1500)},ms)};
+  const end=()=>{if(rec!==r)return;rec=null;clearTimeout(t);try{r.abort()}catch{}$('mic').setAttribute('aria-pressed',false);f.readOnly=false;f.value=alt;f.placeholder='Artikel hinzufügen';
+    if(txt)return said(txt);if(err==='service-not-allowed'||err==='language-not-supported'){noRec=true;return dictate()}
+    toast(err==='not-allowed'?'Mikrofon ist nicht erlaubt. Bitte in den Einstellungen freigeben oder das Mikrofon der Tastatur nutzen.':err==='network'?'Spracheingabe braucht Internet.':'Nichts gehört. Bitte nochmal versuchen.');if(err==='not-allowed')dikt=true};
+  r.lang='de-DE';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(rec!==r)return;txt=[...e.results].map(x=>x[0].transcript.trim()).filter(Boolean).join(', ');f.value=txt;wait(2500)};
+  r.onstart=()=>{los=true;if(!txt)wait(8000)};
+  r.onerror=e=>{err=e.error;if(e.error!=='no-speech')end()};r.onend=end;
+  $('mic').setAttribute('aria-pressed',true);f.value='';f.readOnly=true;f.placeholder='Ich höre zu …';wait(20000);try{r.start()}catch{err='service-not-allowed';end()}};
+$('addform').onsubmit=e=>{e.preventDefault();if(rec)return rec.stop();if(dikt){dikt=false;const t=$('add').value;$('add').value='';if(t.trim())said(t);return}const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
 $('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast('Das Feld ist leer.');const k=add(n);$('paste').value='';$('imp').open=false;toast(`${k} neu${n.length-k?`, ${n.length-k} schon vorhanden`:''}.`)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
   if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}

@@ -20,3 +20,7 @@ Wer den Link hat, kann die Liste lesen und ändern. Den Link nicht in dieses Rep
 ## Ändern
 
 `index.html` wird erzeugt. Änderungen in `quelle/` machen, dann dort `node test.js && python3 build_web.py` ausführen.
+
+## Spracheingabe
+
+Mikrofon im Eingabefeld antippen und Artikel nacheinander sagen. Die Erkennung macht der Browser, die Aufnahme kann dabei an dessen Anbieter gehen (Apple, Google). Ohne diese Funktion hilft das Diktat der Tastatur.
