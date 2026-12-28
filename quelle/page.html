@@ -112,7 +112,6 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <main class="w">
 <section id="v-liste">
  <form class="add" id="addform"><span class="fld"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button type="button" id="mic" aria-label="Artikel einsprechen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button></span><button class="p">Dazu</button></form><p id="dhint" role="status" hidden></p>
- <details id="imp"><summary>Mehrere Artikel auf einmal</summary><div><p>Ein Artikel pro Zeile, getippt oder eingefügt.</p><textarea id="paste" aria-label="Mehrere Artikel, einer pro Zeile" placeholder="Milch&#10;Brot&#10;Bananen"></textarea><div class="row"><button class="p" id="take">Übernehmen</button></div></div></details>
  <p class="note" id="sync" role="status"></p>
  <button id="auto" hidden>Wieder nach Laufweg sortieren</button>
  <div id="list"></div>
@@ -254,7 +253,6 @@ $('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
   if(offen){const o=offen;offen=null;nach(500,start);try{o.abort()}catch{}}else start()};
 addEventListener('visibilitychange',()=>{if(document.hidden){rec?.stop();try{offen?.abort()}catch{}}});
 $('addform').onsubmit=e=>{e.preventDefault();if(rec)return rec.stop();if(dikt){dend();const t=$('add').value;$('add').value='';if(t.trim())said(t);return}const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
-$('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast('Das Feld ist leer.');const k=add(n);$('paste').value='';$('imp').open=false;toast(`${k} neu${n.length-k?`, ${n.length-k} schon vorhanden`:''}.`)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
   if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}
   else{cur=p;$('en').value=v.name;$('ed').innerHTML=DEPTS.map(([d,n])=>`<option value="${d}">${n}</option>`).join('');$('ed').value=v.dept;const q=price({...v,name:core(v.name)}),pf=x=>x.toFixed(2).replace('.',',');$('epr').value=q.est||q.v===null?'':pf(q.v);$('epr').placeholder=q.v===null?'unbekannt':'ca. '+pf(q.v);$('eh').textContent='Abteilung und Preis merkt sich die App. Leeres Feld: Richtwert.';$('dlg').showModal();$('dlg').focus()}};
