@@ -1,6 +1,6 @@
 # Einkaufsliste
 
-Einkaufsliste für ALDI Süd: sortiert nach Laufweg, mit ungefähren Preisen und Wochenangeboten. Läuft im Browser, ohne Anmeldung.
+Einkaufslisten für ALDI Süd, PENNY und Rossmann: je Laden eigene Liste, sortiert nach Laufweg, mit ungefähren Preisen. Wochenangebote für ALDI Süd und PENNY; Rossmann erlaubt keinen automatischen Abruf. Läuft im Browser, ohne Anmeldung.
 
 ## Webseite einschalten
 

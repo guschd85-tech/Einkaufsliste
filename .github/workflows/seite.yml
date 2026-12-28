@@ -18,11 +18,12 @@ jobs:
         id: a
         continue-on-error: true # bei Fehler bleibt der alte Stand
         run: |
-          python3 angebote.py
-          jq -cs . angebote-*.json > neu.json && mv neu.json angebote.json && rm angebote-*.json
+          set +e
+          python3 angebote.py; ergebnis=$?
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git commit -m "Angebote aktualisiert" angebote.json && git push || true
+          git commit -m "Angebote aktualisiert" angebote.json && git push
+          exit $ergebnis
       - run: mkdir _site && cp index.html sw.js icon.png angebote.json _site/
       - uses: actions/upload-pages-artifact@v3
       - uses: actions/deploy-pages@v4
