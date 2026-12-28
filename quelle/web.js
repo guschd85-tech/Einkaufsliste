@@ -52,6 +52,11 @@ window.webReady=(async()=>{
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstChild.focus()}});
   $('shopen').onclick=()=>{msg('');$('share').showModal()};$('shx').onclick=()=>$('share').close();
+  const hilfe=auf=>{for(const d of $('help').querySelectorAll('details'))d.open=auf===d.id;$('hpcopy').textContent='Code kopieren';$('help').showModal()};
+  $('mhelp').onclick=()=>hilfe();$('hpx').onclick=()=>$('help').close();
+  $('shhelp').onclick=()=>{$('share').close();hilfe('hpfb')};
+  $('hpgo').onclick=()=>{$('help').close();msg(conf?'Du bist schon verbunden. Du kannst die Liste direkt teilen.':'');$('share').showModal();if(!conf)$('shurl').focus()};
+  $('hpcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hprules').textContent);$('hpcopy').textContent='Kopiert ✓'}catch{getSelection().selectAllChildren($('hprules'));$('hpcopy').textContent='Markiert, jetzt „Kopieren“ tippen'}};
   try{if(sessionStorage.getItem('ek-share')){sessionStorage.removeItem('ek-share');$('share').showModal();msg('Verbunden. Jetzt kannst du die Liste teilen.')}}catch{}
   $('shgo').onclick=async()=>{
     const h=$('shurl').value.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/.*$/,'');

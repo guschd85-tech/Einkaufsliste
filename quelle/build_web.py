@@ -12,15 +12,31 @@ r('content="width=device-width,initial-scale=1">', '''content="width=device-widt
 <meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">''')
 r('/* Ausgaben;', '''#share h3{margin-top:22px}#share p{margin:4px 0 10px}
+#help details{margin:10px 0}#help ol{margin:0;padding-left:24px;list-style:decimal}#help li{display:list-item;margin:0 0 14px;padding-left:4px}#help li::marker{font-weight:700}#help li>:is(button,a.bt){margin-top:8px}
+a.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+#help pre{margin:8px 0 0;padding:12px;border-radius:12px;background:var(--field);font-size:11px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 /* Ausgaben;''')
 r('<dialog id="stat"', '''<dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
 <h3>App mit gemeinsamer Liste</h3>
 <div id="shon" hidden><p>Ihr seht dieselben Listen, Häkchen, Ausgaben und Rezepte. Wer den Link hat, kann alles lesen und ändern.</p><button class="p" id="shlink">Link zur Liste teilen</button></div>
-<div id="shoff"><p>Dafür braucht die App einmalig eine eigene kostenlose Firebase-Datenbank. Danach reicht ein Link.</p><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
+<div id="shoff"><p>Dafür braucht die App einmalig eine eigene kostenlose Firebase-Datenbank. Danach reicht ein Link.</p><button id="shhelp">Anleitung öffnen</button><label for="shurl">Adresse der Datenbank</label><input id="shurl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://….firebasedatabase.app"><div class="row"><button class="p" id="shgo">Verbinden</button></div></div>
 <h3>Nur die App</h3><p>Die andere Person bekommt die App mit eigener, leerer Liste.</p><button id="shapp">Link zur App teilen</button>
 <p class="note" id="shmsg" role="status"></p>
 <button class="x" id="shend" hidden>Verknüpfung auf diesem Gerät lösen</button></dialog>
-<dialog id="stat"''')
+<dialog id="help" tabindex="-1" aria-labelledby="hph"><div class="sh"><h2 id="hph">Hilfe</h2><button id="hpx" aria-label="Schließen">×</button></div>
+<details id="hpfb"><summary>Gemeinsame Liste einrichten</summary><div><p>Nur <b>eine</b> Person macht das, nur <b>einmal</b>. Es ist kostenlos, du brauchst ein Google-Konto. Die Liste liegt dann in deiner eigenen Datenbank bei Google.</p>
+<ol><li><b>Firebase öffnen</b> und mit Google anmelden.<br><a class="bt" href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase öffnen</a></li>
+<li><b>Projekt erstellen:</b> Namen eingeben, zum Beispiel „Einkauf“. Google Analytics ausschalten. Weiter bis fertig.</li>
+<li><b>Datenbank anlegen:</b> Im Menü ☰ auf „Databases &amp; Storage“, dann „Realtime Database“, dann „Datenbank erstellen“.<br><small>Nicht „Firestore“, das ist etwas anderes.</small></li>
+<li><b>Zwei Fragen:</b> Standort „Belgien (europe-west1)“, dann „Gesperrter Modus“.</li>
+<li><b>Code einfügen:</b> Hier kopieren. In Firebase oben auf „Regeln“, dort alles löschen, einfügen, „Veröffentlichen“.<pre id="hprules">RULES</pre><button class="p" id="hpcopy">Code kopieren</button></li>
+<li><b>Adresse kopieren:</b> In Firebase oben auf „Daten“. Die Adresse beginnt mit https:// und endet meist auf firebasedatabase.app.</li>
+<li><b>Adresse in der App einfügen</b> und „Verbinden“ tippen. Fertig!<br><button class="p" id="hpgo">Adresse einfügen</button></li></ol>
+<p class="note">Zeigt Firebase Englisch? Regeln = Rules, Daten = Data, Gesperrter Modus = Locked mode, Veröffentlichen = Publish.</p></div></details>
+<details><summary>Partner einladen</summary><div><ol><li>Menü → <b>Teilen</b> → „Link zur Liste teilen“.</li><li>Link per Nachricht schicken.</li><li>Dein Partner öffnet den Link. Fertig, er braucht kein Konto.</li></ol><p class="note">Wer den Link hat, kann alles sehen und ändern. Schick ihn nur Leuten, denen du vertraust.</p></div></details>
+<details><summary>App auf den Home-Bildschirm</summary><div><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen, manchmal steckt es hinter ⋯.</li><li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li></ol></div></details>
+<details><summary>Verbinden klappt nicht?</summary><div><ol><li>Ist die Adresse vollständig kopiert?</li><li>Ist der Code unter „Regeln“ eingefügt <b>und veröffentlicht</b>?</li><li>Hast du „Realtime Database“ angelegt, nicht „Firestore“?</li><li>Hast du Internet?</li></ol></div></details></dialog>
+<dialog id="stat"'''.replace('RULES', open('../datenbank-regeln.json').read().strip()))
 r("'#'+v===location.hash)", "v===location.hash.slice(1).split('~')[0])")
 r("const on=a.hash==='#'+v;$('v-'+a.hash.slice(1)).hidden=!on", "const n=a.hash.slice(1).split('~')[0],on=n===v;$('v-'+n).hidden=!on")
 r("db=await (window.claude", "await window.webReady;db=await (window.claude")

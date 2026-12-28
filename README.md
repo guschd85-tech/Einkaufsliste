@@ -11,6 +11,8 @@ Danach lädt der Workflow jeden Montag die neuen Angebote und veröffentlicht di
 
 ## Gemeinsam nutzen (optional)
 
+Dieselbe Anleitung steht in der App unter **Hilfe**.
+
 1. In [Firebase](https://console.firebase.google.com) ein Projekt anlegen und eine **Realtime Database** erstellen.
 2. Unter **Regeln** den Inhalt von `datenbank-regeln.json` einfügen und veröffentlichen.
 3. In der App unten rechts im Menü auf **Teilen** tippen, die Datenbank-Adresse eintragen, **Verbinden**, dann **Link zur Liste teilen**.
