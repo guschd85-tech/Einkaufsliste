@@ -58,7 +58,7 @@ ul,ol{list-style:none;margin:0;padding:0}
 .dock:has(#menu[open]){z-index:4}
 #menu{position:relative;flex:none;margin:0 0 0 auto;padding:0;background:none}#menu summary{list-style:none;width:68px;height:68px;padding:0;border-radius:24px;background:var(--acc);color:var(--on);box-shadow:0 8px 28px #0006;display:grid;place-items:center}#menu summary::-webkit-details-marker{display:none}#menu svg{width:30px}
 #menu div{position:absolute;right:7px;bottom:80px;display:flex;flex-direction:column;gap:12px;padding:0}
-#menu div button{width:54px;min-height:54px;padding:0;border-radius:50%;background:#2f2947;color:#fff;box-shadow:0 6px 20px #0009,0 0 0 1px #4a4370;display:grid;place-items:center;animation:hoch .28s cubic-bezier(.2,.9,.3,1.25) backwards}#menu div button:active{background:var(--acc);color:var(--on)}#menu div svg{width:25px}
+#menu div button{width:54px;min-height:54px;padding:0;border-radius:50%;background:#2f2947a6;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);color:#fff;box-shadow:0 6px 18px #0006,inset 0 0 0 1px #ffffff2e;display:grid;place-items:center;animation:hoch .28s cubic-bezier(.2,.9,.3,1.25) backwards}#menu div button:active{background:var(--acc);color:var(--on)}#menu div svg{width:25px}
 #menu div button:nth-child(3){animation-delay:.04s}#menu div button:nth-child(2){animation-delay:.08s}#menu div button:nth-child(1){animation-delay:.12s}
 @keyframes hoch{from{transform:translateY(70px) scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){#menu div button{animation:none}}
 #finish{flex:1;min-height:68px;border-radius:24px;background:light-dark(#1b1533,#3a3163);color:#fff;font-size:19px;box-shadow:0 8px 28px #0006}
