@@ -24,12 +24,11 @@ nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
 nav a[aria-current]{background:#fff;color:#1b1533}
 h2{font-size:24px;line-height:1.15;margin:30px 0 10px;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:600}
-button,input,select,textarea{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:16px;padding:8px 18px;font-weight:600;background:var(--soft);cursor:pointer}
 button.p{background:var(--ink);color:var(--bg)}button.x{color:var(--red)}
-input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+input,select{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
 ::placeholder{color:var(--mute);opacity:1}
-textarea{min-height:104px;resize:vertical;display:block}
 :focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
 form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}form.add .fld{position:relative;flex:1;min-width:0;display:flex}form.add .fld input{padding-right:52px}
 #dhint{margin:-2px 4px 12px;font-size:15px}
@@ -142,7 +141,6 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <label for="rdl">Auf welche Liste?</label><select id="rdl"></select><div class="row"><button class="p" id="rda">Auf die Liste</button><button id="rde">Bearbeiten</button></div></dialog>
 <dialog id="redlg" aria-labelledby="reh"><h2 id="reh" style="margin-top:0"></h2><label for="ren">Name</label><input id="ren" maxlength="60" autocomplete="off"><label for="rep">Mengen gelten für wie viele Personen?</label><input id="rep" inputmode="numeric" maxlength="2" autocomplete="off">
 <h3 style="margin-top:18px">Zutaten</h3><div id="rezl"></div><div class="row"><button id="readd">Zutat hinzufügen</button></div>
-<details><summary>Zutaten einfügen</summary><div><p>Kopierte Zutatenliste, eine Zutat pro Zeile.</p><textarea id="ret" aria-label="Zutatenliste, eine Zutat pro Zeile" placeholder="500 g Mehl&#10;2 Eier"></textarea><div class="row"><button id="retake">Übernehmen</button></div></div></details>
 <p class="note" id="rem" role="status"></p><div class="row"><button class="p" id="res">Sichern</button><button id="rec">Abbrechen</button><button class="x" id="red"></button></div></dialog>
 <dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
 <h3>App mit gemeinsamer Liste</h3>
@@ -735,13 +733,11 @@ $('rda').onclick=()=>{const r=recipes().find(x=>x.id===rcur),l=r?scaled(r).filte
   if(!Object.keys(ch).length)return toast('Steht schon alles auf der Liste.');put(ch);toast('Zutaten stehen auf der Liste.',back)};
 // Rezept bearbeiten
 const zeile=(a='',n='')=>`<div class="zr"><input class="za" aria-label="Menge" placeholder="Menge" maxlength="20" autocomplete="off" value="${esc(a)}"><input class="zn" aria-label="Zutat" placeholder="Zutat" maxlength="80" autocomplete="off" value="${esc(n)}"><button class="zx" aria-label="Zutat entfernen">×</button></div>`;
-function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';$('ret').value='';
+function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';
   $('rezl').innerHTML=r?scaled(r).map(i=>zeile(exactText(i.n,i.u),i.name)).join(''):zeile()+zeile()+zeile();$('red').hidden=!d;$('red').textContent=r?.id.startsWith('v-')?'Original wiederherstellen':'Löschen';$('redlg').showModal();$('redlg').firstChild.scrollTop=0}
 $('rznew').onclick=()=>editRec(null);$('rde').onclick=()=>editRec(recipes().find(x=>x.id===rcur));$('rec').onclick=()=>$('redlg').close();
 $('readd').onclick=()=>{$('rezl').insertAdjacentHTML('beforeend',zeile());$('rezl').lastChild.firstChild.focus()};
 $('rezl').onclick=e=>{const b=e.target.closest('.zx');if(b)b.parentNode.remove()};
-$('retake').onclick=()=>{const l=ingredients($('ret').value);if(!l.length)return;for(const z of[...$('rezl').children])if(![...z.querySelectorAll('input')].some(i=>i.value.trim()))z.remove();
-  $('rezl').insertAdjacentHTML('beforeend',l.map(i=>zeile(exactText(i.n,i.u),i.name)).join(''));$('ret').value='';$('ret').closest('details').open=false};
 $('res').onclick=()=>{const bad=(m,el)=>{$('rem').textContent=m;el.focus()},name=$('ren').value.trim(),base=+$('rep').value,lines=[];if(!name)return bad('Bitte einen Namen eingeben.',$('ren'));if(!Number.isInteger(base)||base<1||base>20)return bad('Bitte 1 bis 20 Personen eingeben.',$('rep'));
   for(const z of $('rezl').children){const[a,n]=[...z.querySelectorAll('input')],m=a.value.trim(),t=n.value.replace(/[|\n]/g,' ').trim(),x=amount(m);if(!m&&!t)continue;if(!t)return bad('Zu dieser Menge fehlt die Zutat.',n);if(m&&(x.n==null||x.rest))return bad('Menge bitte wie 500 g, 2 oder 1 Dose schreiben.',a);lines.push((m+' '+t).trim())}
   if(!lines.length)return bad('Bitte mindestens eine Zutat eingeben.',$('rezl').querySelector('input')??$('readd'));
