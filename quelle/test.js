@@ -1,6 +1,6 @@
 const assert=require('assert');
 const f=require('fs').readFileSync(__dirname+'/logic.js','utf8');
-const m=new Function(f+';return{classify,parse,learn,spendTable,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
+const m=new Function(f+';return{classify,parse,learn,spendTable,arrange,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
 const c={'Apfelsaft':'getraenke','2x Milch':'kuehl','Hafermilch':'kuehl','Reis':'vorrat','Eis':'tk','6 Eier':'kuehl','Kartoffelchips':'suesses','Passierte Tomaten':'vorrat','Tomaten':'obst','500 g Hackfleisch':'fleisch','TK Erbsen':'tk','Eistee':'getraenke','Joghurt mit Erdbeeren':'kuehl','Erdnussbutter':'fruehstueck','Klopapier':'haushalt','Toilettenpapier 3-lagig':'haushalt','Sonnencreme':'drogerie','Olivenöl':'vorrat','Glühbirne':'haushalt','Bananen':'obst','Vollkornbrot':'brot','Katzenfutter':'haushalt','Kaffee':'fruehstueck','Crème fraîche':'kuehl','Buntstifte':'sonst'};
 for(const[k,v]of Object.entries(c)){const g=m.classify(k);if(g!==v)console.log('FALSCH',k,g,'erwartet',v)}
 assert.equal(m.classify('Buntstifte',{'buntstifte':'haushalt'}),'haushalt');
@@ -23,3 +23,6 @@ const E=[['aldi','2026-12-01',.1],['aldi','2026-12-28',.2],['penny','2026-12-28'
 let s=m.spendTable(E);assert.deepEqual(s.months,['2027-01','2026-12']);assert.equal(s.sum(),15.3);assert.equal(s.sum('aldi','2026-12'),.3);assert.equal(s.sum('','2026-12'),5.3);assert.equal(s.sum('rossmann'),0);
 s=m.spendTable(E,'aldi','2026-12');assert.equal(s.sum(),.3);assert.equal(s.rows[0].date,'2026-12-28');assert.deepEqual(s.stores,['aldi']);
 console.log('Ausgaben ok');
+const A=s=>[...s].map(p=>({p})),W=(a,i,e)=>m.arrange(A(a),[...i],e).map(x=>x.p).join('');
+assert.equal(W('abcd',''),'abcd');assert.equal(W('abcd','zy'),'abcd');assert.equal(W('abcd','dcba'),'dcba');assert.equal(W('abcd','dba'),'dbca');assert.equal(W('abcd','cb'),'acdb');assert.equal(W('abcd','ca',true),'cabd');
+console.log('Verschieben ok');

@@ -148,3 +148,11 @@ function spendTable(list, store = '', month = '') {
     sum: (s, m) => rows.reduce((c,x) => c + ((!s || x.store === s) && (!m || x.date.startsWith(m)) ? Math.round(x.sum*100) : 0), 0) / 100
   };
 }
+
+// Von Hand verschobene Reihenfolge: ids zuerst. Neue Artikel landen hinter ihrem Vorgänger der automatischen Reihenfolge, mit end = true am Schluss.
+function arrange(auto, ids, end) {
+  const pos = new Map(ids.map((p,i) => [p,i])), out = auto.filter(i => pos.has(i.p)).sort((a,b) => pos.get(a.p) - pos.get(b.p));
+  if (!out.length) return auto;
+  auto.forEach((i,k) => { if (!pos.has(i.p)) out.splice(end ? out.length : k ? out.indexOf(auto[k-1]) + 1 : 0, 0, i); });
+  return out;
+}
