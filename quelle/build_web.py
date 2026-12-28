@@ -41,6 +41,7 @@ r('<dialog id="stat"', '''<dialog id="share" aria-labelledby="shh"><div class="s
 <details><summary>Über die App</summary><div><p><b>Für alle, die im Supermarkt nur schnell Milch holen wollten und seitdem vermisst werden.</b></p><p>Du verläufst dich zwischen Nudeln und Klopapier? Die App merkt sich deinen Weg. Zurück zur vergessenen Butter musst du trotzdem selbst laufen.</p><ul><li><b>Listen</b> für ALDI Süd, PENNY und Rossmann, dazu eigene Listen</li>
 <li><b>Laufweg:</b> sortiert nach deinem Weg durch den Markt und lernt mit</li>
 <li><b>Preise:</b> geschätzte Preise und Gesamtsumme</li>
+<li><b>Favoriten:</b> was du ständig kaufst, mit einem Tipp auf der richtigen Liste</li>
 <li><b>Angebote</b> der Woche von ALDI Süd und PENNY, mit einem Tipp auf der Liste</li>
 <li><b>Rezepte:</b> 30 Gerichte mit Zubereitung, Zutaten mit einem Tipp auf die Liste, eigene möglich</li>
 <li><b>Ausgaben</b> pro Markt und Monat</li>
