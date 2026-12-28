@@ -48,6 +48,10 @@ window.webReady=(async()=>{
   history.replaceState(null,'','#'+(location.hash.slice(1).split('~')[0]||'liste')+(conf?'~'+conf:''));
   const $=i=>document.getElementById(i),msg=t=>$('shmsg').textContent=t;
   $('shoff').hidden=!!conf;$('shon').hidden=$('shend').hidden=!conf;
+  const menu=$('menu');menu.onclick=e=>{if(e.target.closest('button'))menu.open=false};
+  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstChild.focus()}});
+  $('mstat').onclick=()=>$('fab').click();
   $('shopen').onclick=()=>{msg('');$('share').showModal()};$('shx').onclick=()=>$('share').close();$('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
   try{if(sessionStorage.getItem('ek-share')){sessionStorage.removeItem('ek-share');$('share').showModal();msg('Verbunden. Jetzt kannst du die Liste teilen.')}}catch{}
   $('shgo').onclick=async()=>{

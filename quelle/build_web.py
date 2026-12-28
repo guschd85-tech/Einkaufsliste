@@ -11,8 +11,10 @@ r('content="width=device-width,initial-scale=1">', '''content="width=device-widt
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">''')
-r('<p>sortiert nach deinem Weg</p>', '''<div class="hr"><p>sortiert nach deinem Weg</p><button id="shopen"><svg id="shic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7 12 2.8 16.5 7M6 11H5v10h14V11h-1"/></svg>Teilen</button></div>''')
-r('/* Ausgaben;', '''.hr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}.hr p{margin:0}#shopen{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;background:#1b1533;color:#fff}header #shic{position:static;width:19px;height:19px;color:#fff}
+r('<h1>Einkaufsliste</h1>', '''<div class="hd"><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details><h1>Einkaufsliste</h1></div>''')
+r('/* Ausgaben;', '''header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
+#menu{position:relative;margin:0;padding:0;background:none}#menu summary{padding:0;min-height:0;list-style:none;width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:#1b1533;color:#fff;cursor:pointer}#menu summary::-webkit-details-marker{display:none}#menu svg{position:static;width:24px;height:24px;color:#fff}
+#menu div{position:absolute;left:0;top:54px;width:210px;padding:6px;border-radius:20px;background:var(--bg);box-shadow:0 10px 34px #0007}#menu div button{display:block;width:100%;text-align:left;background:none;color:var(--ink)}#menu div button:active{background:var(--soft)}
 #share h3{margin-top:22px}#share p{margin:4px 0 10px}#share{max-height:88dvh;overflow-y:auto}
 /* Ausgaben;''')
 r('<dialog id="stat"', '''<dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
