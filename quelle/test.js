@@ -44,3 +44,6 @@ S('Ich brauche noch zwei Milch und eine Packung Nudeln bitte','2 Milch','1 Packu
 S('Setze Milch und Käse auf die Einkaufsliste','Milch','Käse');S('gehackte Tomaten und passierte Tomaten','Gehackte Tomaten','Passierte Tomaten');S('drei Kilo Kartoffeln','3 kg Kartoffeln');
 S('Butter Komma Mehl','Butter','Mehl');S('eine Gurke','Gurke');S('6 Eier milch Milch','6 Eier','Milch');S('und bitte');S('');S('Hundeleckerli weich','Hundeleckerli weich');S('Joghurt mit Erdbeeren','Joghurt mit Erdbeeren');
 console.log('Sprache ok');
+const ZB=new Function(require('fs').readFileSync(__dirname+'/rezepte.js','utf8')+';return ZUBEREITUNG')();assert.deepEqual(Object.keys(ZB),Object.keys(RZ));
+for(const[n,z]of Object.entries(ZB)){const l=z.split('|');assert(l.length>=3&&l.length<=5&&l.every(x=>/^[A-ZÄÖÜ0-9].*[.]$/.test(x)&&x.length<230),n)}
+console.log('Zubereitung ok');

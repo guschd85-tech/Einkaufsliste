@@ -22,10 +22,10 @@ nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
 nav a[aria-current]{background:#fff;color:#1b1533}
 h2{font-size:24px;line-height:1.15;margin:30px 0 10px;font-weight:700;letter-spacing:-.01em}h3{font-size:18px;margin:0;font-weight:600}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:16px;padding:8px 18px;font-weight:600;background:var(--soft);cursor:pointer}
 button.p{background:var(--ink);color:var(--bg)}button.x{color:var(--red)}
-input,select{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
+input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--field)}
 ::placeholder{color:var(--mute);opacity:1}
 :focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
 form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}form.add .fld{position:relative;flex:1;min-width:0;display:flex}form.add .fld input{padding-right:52px}
@@ -75,6 +75,7 @@ ul,ol{list-style:none;margin:0;padding:0}
 #sum{max-width:calc(100% - 140px);margin:10px 0 4px}#sum b{display:block;font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}#sum small{display:block;font-size:15px;line-height:1.3;margin-top:2px}
 dialog:has(#toast:not([hidden])) #rzfuss{margin-bottom:84px} /* Platz, damit die Meldung die Knöpfe nicht verdeckt */
 #leer:not([hidden]){display:flex;align-items:center;gap:8px;margin:14px auto 0;background:none;color:var(--mute);font-size:15px;font-weight:500}#leer svg{width:20px;color:#ff4b50}
+textarea{min-height:150px;resize:vertical;display:block;line-height:1.4}#rdzub ol{margin:0;padding-left:22px;list-style:decimal}#rdzub li{display:list-item;margin:0 0 10px;padding-left:4px}#rdzub li::marker{font-weight:700}
 #toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
 #toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
 .of{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 14px;padding:13px 14px;width:100%;text-align:left;font-weight:400;align-items:center}
@@ -139,9 +140,11 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <dialog id="rdlg" aria-labelledby="rdh"><div class="sh"><h2 id="rdh"></h2><button class="x" id="rdel" aria-label="Rezept löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6"/></svg></button><button id="rdx" aria-label="Schließen">×</button></div>
 <div class="stp"><button id="rdm" aria-label="Weniger Personen">−</button><b id="rdp" role="status"></b><button id="rdplus" aria-label="Mehr Personen">+</button></div>
 <div id="rdz"></div><p class="note">Ohne Haken kommt nicht auf die Liste. Salz, Pfeffer und Öl hast du meist zu Hause.</p>
+<details id="rdzub"><summary>Zubereitung</summary><div><ol></ol></div></details>
 <label for="rdl">Auf welche Liste?</label><select id="rdl"></select><div class="row"><button class="p" id="rda">Auf die Liste</button><button id="rde">Bearbeiten</button></div></dialog>
 <dialog id="redlg" aria-labelledby="reh"><div class="sh"><h2 id="reh"></h2><button class="x" id="rex" aria-label="Rezept löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5 7 20.5h10l1-14M10 10.5v6M14 10.5v6"/></svg></button></div><label for="ren">Name</label><input id="ren" maxlength="60" autocomplete="off"><label for="rep">Mengen gelten für wie viele Personen?</label><input id="rep" inputmode="numeric" maxlength="2" autocomplete="off">
 <h3 style="margin-top:18px">Zutaten</h3><div id="rezl"></div><div class="row"><button id="readd">Zutat hinzufügen</button></div>
+<label for="rezub">Zubereitung, ein Schritt pro Zeile</label><textarea id="rezub" maxlength="3000" placeholder="Freiwillig"></textarea>
 <p class="note" id="rem" role="status"></p><div class="row"><button class="p" id="res">Sichern</button><button id="rec">Abbrechen</button><button id="red">Original wiederherstellen</button></div></dialog>
 <dialog id="stat" aria-labelledby="sth"><div class="sh"><h2 id="sth">Ausgaben</h2><button id="stx" aria-label="Schließen">×</button></div>
 <div class="two"><div><label for="fs">Markt</label><select id="fs"></select></div><div><label for="fm">Monat</label><select id="fm"></select></div></div>
@@ -373,10 +376,13 @@ function rezFuss(){const w=weg().length,n=mit.length-w,q=$('rzq').value.trim();$
 $('rzweg').onclick=()=>{const l=mit.filter(i=>!get('rezepte/'+i)?.weg);rezWeg(l,`${l.length} ${l.length===1?'Rezept':'Rezepte'} gelöscht.`)};
 $('rzback').onclick=()=>{const l=weg();put(Object.fromEntries(l.map(i=>{const{weg,...o}=get('rezepte/'+i);return['rezepte/'+i,okR(o)?o:null]})));toast(`${l.length} ${l.length===1?'Rezept':'Rezepte'} zurückgeholt.`)};
 const scaled=r=>ingredients(r.text).map(i=>({...i,n:i.n==null?null:i.n*rn/(r.base||4)}));
+// Vor dieser Funktion geänderte Rezepte haben noch kein eigenes Feld: dann gilt die mitgelieferte Zubereitung
+const ZUB=Object.fromEntries(Object.entries(ZUBEREITUNG).map(([n,z])=>[slug(n),z]));
+const schritte=r=>(typeof r?.zub==='string'?r.zub:ZUB[r?.id]??'').split(/[\n|]/).map(x=>x.trim()).filter(Boolean);
 function drawRec(){const r=recipes().find(x=>x.id===rcur);if(!r)return $('rdlg').close();
-  $('rdh').textContent=r.name;$('rdp').textContent=`${rn} ${rn===1?'Person':'Personen'}`;$('rdm').disabled=rn<=1;$('rdplus').disabled=rn>=20;
+  $('rdh').textContent=r.name;const z=schritte(r);$('rdzub').hidden=!z.length;$('rdzub').querySelector('ol').innerHTML=z.map(x=>`<li>${esc(x)}</li>`).join('');$('rdp').textContent=`${rn} ${rn===1?'Person':'Personen'}`;$('rdm').disabled=rn<=1;$('rdplus').disabled=rn>=20;
   $('rdz').innerHTML=scaled(r).map((i,k)=>`<label class="zu"><input type="checkbox" data-k="${k}"${off.has(k)?'':' checked'}><span>${esc(i.name)}</span><small>${amountText(i.n,i.u)}</small></label>`).join('')}
-function openRec(id){const r=recipes().find(x=>x.id===id);if(!r)return;rcur=id;if(!(rn>=1&&rn<=20))rn=4;off=new Set(ingredients(r.text).flatMap((i,k)=>i.home?[k]:[]));$('rdl').innerHTML=menuHtml;$('rdl').value=store;drawRec();if(!$('rdlg').open)$('rdlg').showModal()}
+function openRec(id){const r=recipes().find(x=>x.id===id);if(!r)return;rcur=id;if(!(rn>=1&&rn<=20))rn=4;off=new Set(ingredients(r.text).flatMap((i,k)=>i.home?[k]:[]));$('rdl').innerHTML=menuHtml;$('rdl').value=store;$('rdzub').open=false;drawRec();if(!$('rdlg').open)$('rdlg').showModal()}
 const pers=d=>{rn=Math.max(1,Math.min(20,rn+d));save('ek-pers',rn);drawRec()};
 $('mrez').onclick=()=>{$('rzq').value='';drawRez();$('rez').showModal();$('rez').firstChild.scrollTop=0};$('rzx').onclick=()=>$('rez').close();$('rzq').oninput=drawRez;
 $('rez').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -393,7 +399,7 @@ $('rda').onclick=()=>{const r=recipes().find(x=>x.id===rcur),l=r?scaled(r).filte
   if(!Object.keys(ch).length)return toast('Steht schon alles auf der Liste.');put(ch);toast('Zutaten stehen auf der Liste.',back)};
 // Rezept bearbeiten
 const zeile=(a='',n='')=>`<div class="zr"><input class="za" aria-label="Menge" placeholder="Menge" maxlength="20" autocomplete="off" value="${esc(a)}"><input class="zn" aria-label="Zutat" placeholder="Zutat" maxlength="80" autocomplete="off" value="${esc(n)}"><button class="zx" aria-label="Zutat entfernen">×</button></div>`;
-function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';
+function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';$('rezub').value=schritte(r).join('\n');
   $('rezl').innerHTML=r?scaled(r).map(i=>zeile(exactText(i.n,i.u),i.name)).join(''):zeile()+zeile()+zeile();$('red').hidden=!d||!r.id.startsWith('v-');$('rex').hidden=!r;$('redlg').showModal();$('redlg').firstChild.scrollTop=0}
 $('rznew').onclick=()=>editRec(null);$('rde').onclick=()=>editRec(recipes().find(x=>x.id===rcur));$('rec').onclick=()=>$('redlg').close();
 $('readd').onclick=()=>{$('rezl').insertAdjacentHTML('beforeend',zeile());$('rezl').lastChild.firstChild.focus()};
@@ -401,7 +407,7 @@ $('rezl').onclick=e=>{const b=e.target.closest('.zx');if(b)b.parentNode.remove()
 $('res').onclick=()=>{const bad=(m,el)=>{$('rem').textContent=m;el.focus()},name=$('ren').value.trim(),base=+$('rep').value,lines=[];if(!name)return bad('Bitte einen Namen eingeben.',$('ren'));if(!Number.isInteger(base)||base<1||base>20)return bad('Bitte 1 bis 20 Personen eingeben.',$('rep'));
   for(const z of $('rezl').children){const[a,n]=[...z.querySelectorAll('input')],m=a.value.trim(),t=n.value.replace(/[|\n]/g,' ').trim(),x=amount(m);if(!m&&!t)continue;if(!t)return bad('Zu dieser Menge fehlt die Zutat.',n);if(m&&(x.n==null||x.rest))return bad('Menge bitte wie 500 g, 2 oder 1 Dose schreiben.',a);lines.push((m+' '+t).trim())}
   if(!lines.length)return bad('Bitte mindestens eine Zutat eingeben.',$('rezl').querySelector('input')??$('readd'));
-  const id=redit??newId('');put({['rezepte/'+id]:{name,base,text:lines.join('|')}});rn=base;save('ek-pers',rn);$('redlg').close();$('rzq').value='';drawRez();openRec(id)};
+  const id=redit??newId('');put({['rezepte/'+id]:{name,base,text:lines.join('|'),zub:$('rezub').value.trim().slice(0,3000)}});rn=base;save('ek-pers',rn);$('redlg').close();$('rzq').value='';drawRez();openRec(id)};
 $('red').onclick=()=>{const k='rezepte/'+redit,o=get(k);$('redlg').close();$('rdlg').close();put({[k]:null});if(o)toast('Original wiederhergestellt.',{[k]:o})};
 const rdel=id=>{const r=recipes().find(x=>x.id===id);$('redlg').close();$('rdlg').close();if(r)rezWeg([r.id],`${r.name} gelöscht.`)};
 $('rex').onclick=()=>rdel(redit);$('rdel').onclick=()=>rdel(rcur);
