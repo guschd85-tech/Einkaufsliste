@@ -230,6 +230,9 @@ $('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(
   const was=price({...v,name:core(v.name)}),ch={[cur]:{...v,name:n,dept:d}},map={...own()},k=core(n);
   if(pr===null)delete map[k];else if(was.est||was.v!==pr)map[k]=pr;
   if(JSON.stringify(map)!==JSON.stringify(own()))ch[key('prices')]={map};if(d!==classify(n,words()))ch[key('words')]={map:{...words(),[core(n)]:d}};$('dlg').close();put(ch)};
+// Tippen neben ein Fenster bricht ab. Nicht beim Rezept-Bearbeiten, dort ginge zu viel Eingabe verloren
+for(const d of document.querySelectorAll('dialog:not(#redlg)')){let hit=false;const out=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+  d.addEventListener('pointerdown',e=>hit=out(e));d.addEventListener('click',e=>{if(hit&&out(e))d.close();hit=false})}
 $('ec').onclick=()=>$('dlg').close();
 $('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
 $('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
@@ -259,7 +262,7 @@ function drawStat(){
     +`<h3>Einkäufe</h3><p class="note">Antippen, um den Betrag nach dem Kassenbon zu korrigieren.</p>${rows.map(x=>`<button class="buy" data-b="${esc(x.p)}"><span>${sw(x.store)}${STORES[x.store].name}<small>${esc(day(x.date))}, ${Number(x.n)||0} Artikel${x.none?`, ${Number(x.none)} ohne Preis`:''}</small></span><b>${x.est?'ca. ':''}${euro(x.sum)}</b></button>`).join('')}`;
 }
 $('mstat').onclick=()=>{drawStat();$('stat').showModal()};$('stx').onclick=()=>$('stat').close();
-$('stat').onclick=e=>{if(e.target===$('stat'))return $('stat').close();const b=e.target.closest('.buy');if(!b)return;buy=b.dataset.b;const x=get(buy);if(!x)return;
+$('stat').onclick=e=>{const b=e.target.closest('.buy');if(!b)return;buy=b.dataset.b;const x=get(buy);if(!x)return;
   $('sdi').textContent=`${STORES[x.store].name}, ${day(x.date)}`;$('sda').value=x.sum.toFixed(2).replace('.',',');$('sdh').textContent='';$('sdx').textContent='Löschen';$('sdlg').showModal()};
 $('fs').onchange=$('fm').onchange=drawStat;
 $('vl').onclick=$('vb').onclick=e=>{bars=e.currentTarget.id==='vb';save('ek-bars',bars);drawStat()};
@@ -278,7 +281,7 @@ function drawLists(){const open=docs('items/').filter(i=>i.name&&!i.at),row=(k,n
   $('lsall').innerHTML=Object.entries(STORES).map(([k,v])=>row(k,v.name,v.color)).join('')+eigene().map(l=>row(lid(l),l.name,BOX.color,true)).join('')}
 const taken=(n,but)=>[...Object.values(STORES),...eigene().filter(l=>l.p!==but)].some(l=>norm(l.name)===norm(n));
 $('mlist').onclick=()=>{$('lsmsg').textContent='';drawLists();$('lists').showModal()};$('lsx').onclick=()=>$('lists').close();
-$('lists').onclick=e=>{if(e.target===$('lists'))return $('lists').close();const b=e.target.closest('button');if(!b)return;
+$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.l){$('lists').close();go(b.dataset.l)}
   else if(b.dataset.le){lcur='eigene/'+b.dataset.le;const l=get(lcur);if(!l)return;$('ldn').value=l.name;$('ldh').textContent='';$('ldx').textContent='Löschen';$('ldlg').showModal()}};
 $('lsform').onsubmit=e=>{e.preventDefault();const n=$('lsn').value.trim();if(!n)return $('lsn').focus();if(taken(n))return $('lsmsg').textContent='Diese Liste gibt es schon.';
@@ -302,11 +305,10 @@ function drawRec(){const r=recipes().find(x=>x.id===rcur);if(!r)return $('rdlg')
 function openRec(id){const r=recipes().find(x=>x.id===id);if(!r)return;rcur=id;if(!(rn>=1&&rn<=20))rn=4;off=new Set(ingredients(r.text).flatMap((i,k)=>i.home?[k]:[]));$('rdl').innerHTML=menuHtml;$('rdl').value=store;drawRec();if(!$('rdlg').open)$('rdlg').showModal()}
 const pers=d=>{rn=Math.max(1,Math.min(20,rn+d));save('ek-pers',rn);drawRec()};
 $('mrez').onclick=()=>{$('rzq').value='';drawRez();$('rez').showModal();$('rez').scrollTop=0};$('rzx').onclick=()=>$('rez').close();$('rzq').oninput=drawRez;
-$('rez').onclick=e=>{if(e.target===$('rez'))return $('rez').close();const b=e.target.closest('button');if(!b)return;
+$('rez').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r)openRec(b.dataset.r);
   else if(b.dataset.f){const f=b.dataset.f;favs=favs.includes(f)?favs.filter(x=>x!==f):[...favs,f];save('ek-fav',favs);drawRez();[...$('rzall').querySelectorAll('.fav')].find(x=>x.dataset.f===f)?.focus({preventScroll:true})}};
 $('rdx').onclick=()=>$('rdlg').close();$('rdm').onclick=()=>pers(-1);$('rdplus').onclick=()=>pers(1);
-$('rdlg').onclick=e=>{if(e.target===$('rdlg'))$('rdlg').close()};
 $('rdz').onchange=e=>{const k=+e.target.dataset.k;e.target.checked?off.delete(k):off.add(k)};
 $('rda').onclick=()=>{const r=recipes().find(x=>x.id===rcur),l=r?scaled(r).filter((i,k)=>!off.has(k)):[];if(!l.length)return;const to=$('rdl').value;$('rdlg').close();$('rez').close();
   go(to);document.querySelector('nav a').click();const have=items().filter(i=>!i.at).map(i=>({p:i.p,v:strip(i)})),ch={},back={};
