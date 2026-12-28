@@ -32,6 +32,7 @@ input,select,textarea{width:100%;min-height:50px;padding:10px 16px;border:2px so
 textarea{min-height:104px;resize:vertical;display:block}
 :focus-visible{outline:3px solid light-dark(#5f45d6,#ab9bff);outline-offset:2px}
 form.add{display:flex;gap:8px;margin:20px 0 10px}form.add button{flex:none}form.add .fld{position:relative;flex:1;min-width:0;display:flex}form.add .fld input{padding-right:52px}
+#dhint{margin:-2px 4px 12px;font-size:15px}
 #mic{position:absolute;right:4px;top:50%;translate:0 -50%;width:44px;min-height:44px;height:44px;padding:0;border-radius:14px;background:none;color:inherit;display:grid;place-items:center}#mic svg{width:22px}#mic[aria-pressed=true]{background:#e0222e;color:#fff;animation:puls 1.2s infinite}@keyframes puls{50%{box-shadow:0 0 0 6px #e0222e55}}@media(prefers-reduced-motion:reduce){#mic{animation:none!important}}
 details{border-radius:18px;background:var(--soft);margin:10px 0 16px}summary{padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px}
 details>div{padding:0 18px 18px}details p{margin:0 0 10px}
@@ -113,7 +114,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
- <form class="add" id="addform"><span class="fld"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button type="button" id="mic" aria-label="Artikel einsprechen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button></span><button class="p">Dazu</button></form>
+ <form class="add" id="addform"><span class="fld"><input id="add" aria-label="Artikel hinzufügen" placeholder="Artikel hinzufügen" autocomplete="off" enterkeyhint="done" maxlength="120"><button type="button" id="mic" aria-label="Artikel einsprechen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg></button></span><button class="p">Dazu</button></form><p id="dhint" role="status" hidden></p>
  <details id="imp"><summary>Mehrere Artikel auf einmal</summary><div><p>Ein Artikel pro Zeile, getippt oder eingefügt.</p><textarea id="paste" aria-label="Mehrere Artikel, einer pro Zeile" placeholder="Milch&#10;Brot&#10;Bananen"></textarea><div class="row"><button class="p" id="take">Übernehmen</button></div></div></details>
  <p class="note" id="sync" role="status"></p>
  <button id="auto" hidden>Wieder nach Laufweg sortieren</button>
@@ -574,10 +575,14 @@ function add(names,back={}){const have=new Set(items().map(i=>norm(i.name))),ch=
   for(const n of names)if(!have.has(norm(n))){have.add(norm(n));const p=newId();ch[p]={store,name:n,dept:classify(n,words()),at:null};back[p]=null;k++}
   if(k)put(ch);return k}
 // Spracheingabe. Wo der Browser sie nicht zulässt (z. B. iPhone-App vom Home-Bildschirm), hilft das Diktat der Tastatur
-const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,noRec=!Rec,dikt=false,offen=null,ging=false;
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;// iPhone und iPad: Die Erkennung läuft dort nur einmal pro App-Start (WebKit-Fehler 321436), daher immer Tastatur-Diktat
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.standalone!==undefined&&navigator.maxTouchPoints>1;
+let rec=null,noRec=!Rec||iOS,dikt=false,offen=null,ging=false;
 function said(t){const n=spoken(t),back={};if(!n.length)return toast('Nichts verstanden. Bitte nochmal versuchen.');
   const k=add(n,back);k?toast(`Dazu: ${Object.keys(back).map(p=>get(p).name).join(', ')}`,back):toast('Steht schon auf der Liste.')}
-function dictate(m=''){dikt=true;$('add').focus();toast(m+'Tippe ins Feld und auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.');clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,9000)}
+function dictate(m=''){dikt=true;$('dhint').textContent=m+'Tippe auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.';$('dhint').hidden=false;$('add').focus()}
+const dend=()=>{dikt=false;$('dhint').hidden=true};
+$('add').addEventListener('blur',()=>{if(!$('add').value.trim())dend()});
 $('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
   const f=$('add'),alt=f.value;let r,txt='',err='',los=false,zu=false,neu=0,t;
   const nach=(ms,fn)=>{clearTimeout(t);t=setTimeout(fn,ms)};
@@ -603,7 +608,7 @@ $('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
   // Alte Aufnahme erst ganz beenden, sonst scheitert die neue
   if(offen){const o=offen;offen=null;nach(500,start);try{o.abort()}catch{}}else start()};
 addEventListener('visibilitychange',()=>{if(document.hidden){rec?.stop();try{offen?.abort()}catch{}}});
-$('addform').onsubmit=e=>{e.preventDefault();if(rec)return rec.stop();if(dikt){dikt=false;const t=$('add').value;$('add').value='';if(t.trim())said(t);return}const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
+$('addform').onsubmit=e=>{e.preventDefault();if(rec)return rec.stop();if(dikt){dend();const t=$('add').value;$('add').value='';if(t.trim())said(t);return}const n=parse($('add').value);if(!n.length)return;if(!add(n))toast('Steht schon auf der Liste.');$('add').value='';$('add').focus()};
 $('take').onclick=()=>{const n=parse($('paste').value);if(!n.length)return toast('Das Feld ist leer.');const k=add(n);$('paste').value='';$('imp').open=false;toast(`${k} neu${n.length-k?`, ${n.length-k} schon vorhanden`:''}.`)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.c||b.dataset.e,v=get(p);if(!v)return;
   if(b.dataset.c){put({[p]:{...v,at:v.at?null:Date.now()}});[...$('list').querySelectorAll('[data-c]')].find(x=>x.dataset.c===p)?.focus({preventScroll:true})}

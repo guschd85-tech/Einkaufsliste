@@ -23,4 +23,4 @@ Wer den Link hat, kann die Liste lesen und ändern. Den Link nicht in dieses Rep
 
 ## Spracheingabe
 
-Mikrofon im Eingabefeld antippen und Artikel nacheinander sagen. Die Erkennung macht der Browser, die Aufnahme kann dabei an dessen Anbieter gehen (Apple, Google). Ohne diese Funktion hilft das Diktat der Tastatur.
+Mikrofon im Eingabefeld antippen und Artikel nacheinander sagen. Die Erkennung macht der Browser, die Aufnahme kann dabei an dessen Anbieter gehen (Apple, Google). Ohne diese Funktion und immer auf iPhone und iPad (dort läuft die Erkennung nur einmal pro App-Start) hilft das Diktat der Tastatur.
