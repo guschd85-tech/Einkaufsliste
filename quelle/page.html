@@ -53,7 +53,9 @@ ul,ol{list-style:none;margin:0;padding:0}
 #auto{width:100%;margin-bottom:10px;min-height:44px;font-size:15px}
 .it .e{flex:none;width:40px;padding:0;background:none;color:var(--mute);font-size:22px}
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;display:flex;gap:8px;z-index:2;pointer-events:none}.dock>*{pointer-events:auto}
-#fab{flex:none;width:68px;min-height:68px;margin-left:auto;padding:0;border-radius:24px;background:var(--acc);color:var(--on);box-shadow:0 8px 28px #0006;display:grid;place-items:center}#fab svg{width:28px}
+.dock:has(#menu[open]){z-index:4}
+#menu{position:relative;flex:none;margin:0 0 0 auto;padding:0;background:none}#menu summary{list-style:none;width:68px;height:68px;padding:0;border-radius:24px;background:var(--acc);color:var(--on);box-shadow:0 8px 28px #0006;display:grid;place-items:center}#menu summary::-webkit-details-marker{display:none}#menu svg{width:30px}
+#menu div{position:absolute;right:0;bottom:78px;width:220px;padding:6px;border-radius:22px;background:light-dark(var(--bg),#2a2540);box-shadow:0 10px 34px #0007,0 0 0 1px var(--line)}#menu div button{display:block;width:100%;min-height:52px;text-align:left;background:none;font-size:18px}#menu div button:active{background:var(--soft)}
 #finish{flex:1;min-height:68px;border-radius:24px;background:light-dark(#1b1533,#3a3163);color:#fff;font-size:19px;box-shadow:0 8px 28px #0006}
 #sum{max-width:calc(100% - 140px);margin:10px 0 4px}#sum b{display:block;font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}#sum small{display:block;font-size:15px;line-height:1.3;margin-top:2px}
 #toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
@@ -69,8 +71,8 @@ a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
 dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#000a}
 label{display:block;font-weight:600;margin:12px 0 5px}
 /* Eigene Listen: ohne Preise, Abteilungen, Angebote und Laufweg */
-[data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav,#fab){display:none}
-#store{max-width:calc(100% - 198px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
+[data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav){display:none}
+#store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
 /* Rezepte */
 #rez,#rdlg,#redlg{max-height:88dvh;overflow-y:auto;width:min(560px,calc(100% - 16px));max-width:none;padding:20px 18px}#rez{height:88dvh}
 #rzall h3{margin:18px 0 2px;color:var(--mute);font-size:15px}.lr .fav{flex:none;width:52px;padding:0;font-size:24px;color:var(--mute)}.lr .fav[aria-pressed=true]{color:light-dark(#b96a00,#ffc94d)}
@@ -89,7 +91,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--m);margin-right:5px}
 .br{padding:7px 0}.br div{display:flex;justify-content:space-between;gap:10px}.br b{font-weight:600}.br .tr{justify-content:flex-start;gap:2px;height:16px;margin-top:4px}.tr i{background:var(--m);min-width:3px}.tr i:last-child{border-radius:0 4px 4px 0}
 .buy{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;margin-top:6px;font-weight:400}.buy small{display:block;color:var(--mute);font-size:14px}.buy span:first-child{flex:1}.buy b{flex:none;font-weight:700}
-@media(max-width:379px){#store{max-width:calc(100% - 162px);font-size:17px;padding-left:12px}#sum{max-width:calc(100% - 104px)}#home{width:92px;height:84px}.it .c{font-size:17px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
+@media(max-width:379px){#store,#sum{max-width:calc(100% - 104px)}#home{width:92px;height:84px}.it .c{font-size:17px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
 <header><div class="w"><a id="home" target="_blank" rel="noopener"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg></a><h1>Einkaufsliste</h1><select id="store" aria-label="Liste wählen"></select><p id="sum"><b id="total"></b><small id="count"></small></p><p id="sub"></p>
@@ -109,7 +111,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
  <h2>Dein Laufweg</h2><p id="learned"></p><div id="route"></div><button class="x" id="reset">Laufweg zurücksetzen</button>
 </section></main>
 <footer class="w note"><p>Private App, nicht von ALDI SÜD, PENNY oder Rossmann. Logos und Marken gehören den jeweiligen Unternehmen.</p></footer>
-<div class="dock"><button id="finish" hidden>Einkauf beenden</button><button id="fab" aria-label="Ausgaben anzeigen und filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2.2v-4.3z"/></svg></button></div>
+<div class="dock"><button id="finish" hidden>Einkauf beenden</button><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19.5" cy="12" r="2.4"/></svg></summary><div><button id="mlist">Listen</button><button id="mrez">Rezepte</button><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details></div>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 <dialog id="lists" aria-labelledby="lsh"><div class="sh"><h2 id="lsh">Listen</h2><button id="lsx" aria-label="Schließen">×</button></div><div id="lsall"></div>
 <h3>Neue Liste</h3><p class="note">Eigene Listen haben keine Preise und zählen nicht zu den Ausgaben.</p><form class="add" id="lsform"><input id="lsn" aria-label="Name der neuen Liste" placeholder="z. B. Baumarkt" autocomplete="off" enterkeyhint="done" maxlength="30"><button class="p">Anlegen</button></form><p class="note" id="lsmsg" role="status"></p></dialog>
@@ -257,7 +259,7 @@ function drawStat(){
     :`<div class="scroll"><table><thead><tr><th scope="col">in €</th>${stores.map(s=>`<th scope="col">${short[s]||STORES[s].name}</th>`).join('')}${all3?'<th scope="col">Gesamt</th>':''}</tr></thead><tbody>${[...months,''].map(m=>`<tr><th scope="row">${m?mon(m,{month:'short',year:'2-digit'}):'Gesamt'}</th>${stores.map(s=>`<td>${num(sum(s,m))}</td>`).join('')}${all3?`<td>${num(sum('',m))}</td>`:''}</tr>`).join('')}</tbody></table></div>`)
     +`<h3>Einkäufe</h3><p class="note">Antippen, um den Betrag nach dem Kassenbon zu korrigieren.</p>${rows.map(x=>`<button class="buy" data-b="${esc(x.p)}"><span>${sw(x.store)}${STORES[x.store].name}<small>${esc(day(x.date))}, ${Number(x.n)||0} Artikel${x.none?`, ${Number(x.none)} ohne Preis`:''}</small></span><b>${x.est?'ca. ':''}${euro(x.sum)}</b></button>`).join('')}`;
 }
-$('fab').onclick=()=>{drawStat();$('stat').showModal()};$('stx').onclick=()=>$('stat').close();
+$('mstat').onclick=()=>{drawStat();$('stat').showModal()};$('stx').onclick=()=>$('stat').close();
 $('stat').onclick=e=>{if(e.target===$('stat'))return $('stat').close();const b=e.target.closest('.buy');if(!b)return;buy=b.dataset.b;const x=get(buy);if(!x)return;
   $('sdi').textContent=`${STORES[x.store].name}, ${day(x.date)}`;$('sda').value=x.sum.toFixed(2).replace('.',',');$('sdh').textContent='';$('sdx').textContent='Löschen';$('sdlg').showModal()};
 $('fs').onchange=$('fm').onchange=drawStat;
