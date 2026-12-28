@@ -71,6 +71,12 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 /* Eigene Listen: ohne Preise, Abteilungen, Angebote und Laufweg */
 [data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav,#fab){display:none}
 #store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
+/* Rezepte */
+#rez,#rdlg,#redlg{max-height:88dvh;overflow-y:auto;width:min(560px,calc(100% - 16px));max-width:none;padding:20px 18px}#rez{height:88dvh}
+#rzall h3{margin:18px 0 2px;color:var(--mute);font-size:15px}.lr .fav{flex:none;width:52px;padding:0;font-size:24px;color:var(--mute)}.lr .fav[aria-pressed=true]{color:light-dark(#b96a00,#ffc94d)}
+.stp{display:flex;align-items:center;gap:10px;margin:14px 0}.stp button{width:52px;padding:0;font-size:24px}.stp b{min-width:112px;text-align:center}
+.zu{display:flex;align-items:center;gap:12px;min-height:46px;margin:0;font-weight:500;border-bottom:1px solid var(--line)}.zu input{flex:none;width:24px;min-height:24px;height:24px;margin:0;padding:0;accent-color:light-dark(#1b8f45,#5fd48a)}.zu span{flex:1;overflow-wrap:anywhere}.zu small{font-size:16px;color:var(--mute);white-space:nowrap}
+#rznew{flex:none}.zr{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;margin-top:6px}.zr input{padding-inline:12px}.zr button{padding:0;font-size:22px}
 /* Ausgaben; Diagrammfarben je Markt auf Unterscheidbarkeit geprüft */
 [data-m=aldi]{--m:light-dark(#1554d1,#4a82f0)}[data-m=penny]{--m:light-dark(#e0a800,#c98500)}[data-m=rossmann]{--m:light-dark(#c3002d,#e0355a)}
 #stat{width:min(560px,calc(100% - 16px));max-width:none;max-height:88dvh;margin:auto auto 8px;padding:20px 18px;overflow-y:auto}
@@ -108,6 +114,16 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 <dialog id="lists" aria-labelledby="lsh"><div class="sh"><h2 id="lsh">Listen</h2><button id="lsx" aria-label="Schließen">×</button></div><div id="lsall"></div>
 <h3>Neue Liste</h3><p class="note">Eigene Listen haben keine Preise und zählen nicht zu den Ausgaben.</p><form class="add" id="lsform"><input id="lsn" aria-label="Name der neuen Liste" placeholder="z. B. Baumarkt" autocomplete="off" enterkeyhint="done" maxlength="30"><button class="p">Anlegen</button></form><p class="note" id="lsmsg" role="status"></p></dialog>
 <dialog id="ldlg"><h3>Liste bearbeiten</h3><label for="ldn">Name</label><input id="ldn" maxlength="30" autocomplete="off"><p class="note" id="ldh" role="status"></p><div class="row"><button class="p" id="lds">Sichern</button><button id="ldc">Abbrechen</button><button class="x" id="ldx">Löschen</button></div></dialog>
+<dialog id="rez" aria-labelledby="rzh"><div class="sh"><h2 id="rzh">Rezepte</h2><button id="rzx" aria-label="Schließen">×</button></div>
+<div class="add" style="display:flex;gap:8px;margin-top:12px"><input id="rzq" type="search" aria-label="Rezepte durchsuchen" placeholder="Rezept oder Zutat"><button class="p" id="rznew">Neu</button></div><div id="rzall"></div></dialog>
+<dialog id="rdlg" aria-labelledby="rdh"><div class="sh"><h2 id="rdh"></h2><button id="rdx" aria-label="Schließen">×</button></div>
+<div class="stp"><button id="rdm" aria-label="Weniger Personen">−</button><b id="rdp" role="status"></b><button id="rdplus" aria-label="Mehr Personen">+</button></div>
+<div id="rdz"></div><p class="note">Ohne Haken kommt nicht auf die Liste. Salz, Pfeffer und Öl hast du meist zu Hause.</p>
+<label for="rdl">Auf welche Liste?</label><select id="rdl"></select><div class="row"><button class="p" id="rda">Auf die Liste</button><button id="rde">Bearbeiten</button></div></dialog>
+<dialog id="redlg" aria-labelledby="reh"><h2 id="reh" style="margin-top:0"></h2><label for="ren">Name</label><input id="ren" maxlength="60" autocomplete="off"><label for="rep">Mengen gelten für wie viele Personen?</label><input id="rep" inputmode="numeric" maxlength="2" autocomplete="off">
+<h3 style="margin-top:18px">Zutaten</h3><div id="rezl"></div><div class="row"><button id="readd">Zutat hinzufügen</button></div>
+<details><summary>Zutaten einfügen</summary><div><p>Kopierte Zutatenliste, eine Zutat pro Zeile.</p><textarea id="ret" aria-label="Zutatenliste, eine Zutat pro Zeile" placeholder="500 g Mehl&#10;2 Eier"></textarea><div class="row"><button id="retake">Übernehmen</button></div></div></details>
+<p class="note" id="rem" role="status"></p><div class="row"><button class="p" id="res">Sichern</button><button id="rec">Abbrechen</button><button class="x" id="red"></button></div></dialog>
 <dialog id="stat" aria-labelledby="sth"><div class="sh"><h2 id="sth">Ausgaben</h2><button id="stx" aria-label="Schließen">×</button></div>
 <div class="two"><div><label for="fs">Markt</label><select id="fs"></select></div><div><label for="fm">Monat</label><select id="fm"></select></div></div>
 <p class="big" id="stsum"></p><p class="note" id="stinfo"></p>
@@ -270,6 +286,49 @@ $('lds').onclick=()=>{const l=get(lcur),n=$('ldn').value.trim();if(!n)return $('
 $('ldc').onclick=()=>$('ldlg').close();
 $('ldx').onclick=()=>{const l=get(lcur),its=docs('items/').filter(i=>i.store===lcur.slice(7));if($('ldx').textContent==='Löschen'){$('ldh').textContent=`Löscht die Liste mit ${its.length} ${its.length===1?'Eintrag':'Einträgen'}.`;return $('ldx').textContent='Wirklich löschen?'}
   $('ldlg').close();$('lists').close();if(!l)return;const ok='state/order-'+lcur.slice(7),o=get(ok),back={[lcur]:l,...(o?{[ok]:o}:{}),...Object.fromEntries(its.map(i=>[i.p,strip(i)]))};put(Object.fromEntries(Object.keys(back).map(k=>[k,null])));toast(`Liste ${l.name} gelöscht.`,back)};
+// Rezepte: mitgelieferte aus REZEPTE; Änderungen und eigene liegen unter rezepte/<Kennung>, Favoriten nur auf diesem Gerät
+let favs=load('ek-fav',[]),rcur=null,rn=load('ek-pers',4),off=new Set(),redit=null;
+const slug=n=>'v-'+n.normalize('NFD').toLowerCase().replace(/[^a-z]/g,''),okR=d=>d&&d.name&&typeof d.text==='string';
+function recipes(){const own=docs('rezepte/').filter(okR).map(d=>({...d,id:d.p.slice(8)})),ids=new Set(own.map(d=>d.id));
+  return [...own,...Object.entries(REZEPTE).filter(([n])=>!ids.has(slug(n))).map(([name,text])=>({id:slug(name),name,text,base:4}))].sort((a,b)=>a.name.localeCompare(b.name,'de'))}
+function drawRez(){const q=norm($('rzq').value),l=recipes().filter(r=>!q||norm(r.name+' '+r.text).includes(q)),f=l.filter(r=>favs.includes(r.id));let last='';
+  const row=(r,on)=>`<div class="lr"><button class="go" data-r="${esc(r.id)}"><span>${esc(r.name)}</span></button><button class="fav" data-f="${esc(r.id)}" aria-pressed="${on}" aria-label="${esc(r.name)} als Favorit">${on?'★':'☆'}</button></div>`;
+  $('rzall').innerHTML=(f.length?`<h3>★ Favoriten</h3>${f.map(r=>row(r,true)).join('')}`:'')+l.filter(r=>!favs.includes(r.id)).map(r=>{const c=r.name.normalize('NFD')[0].toUpperCase(),h=c!==last?`<h3>${esc(last=c)}</h3>`:'';return h+row(r,false)}).join('')||'<p>Kein Rezept passt zur Suche.</p>'}
+const scaled=r=>ingredients(r.text).map(i=>({...i,n:i.n==null?null:i.n*rn/(r.base||4)}));
+function drawRec(){const r=recipes().find(x=>x.id===rcur);if(!r)return $('rdlg').close();
+  $('rdh').textContent=r.name;$('rdp').textContent=`${rn} ${rn===1?'Person':'Personen'}`;$('rdm').disabled=rn<=1;$('rdplus').disabled=rn>=20;
+  $('rdz').innerHTML=scaled(r).map((i,k)=>`<label class="zu"><input type="checkbox" data-k="${k}"${off.has(k)?'':' checked'}><span>${esc(i.name)}</span><small>${amountText(i.n,i.u)}</small></label>`).join('')}
+function openRec(id){const r=recipes().find(x=>x.id===id);if(!r)return;rcur=id;if(!(rn>=1&&rn<=20))rn=4;off=new Set(ingredients(r.text).flatMap((i,k)=>i.home?[k]:[]));$('rdl').innerHTML=menuHtml;$('rdl').value=store;drawRec();if(!$('rdlg').open)$('rdlg').showModal()}
+const pers=d=>{rn=Math.max(1,Math.min(20,rn+d));save('ek-pers',rn);drawRec()};
+$('mrez').onclick=()=>{$('rzq').value='';drawRez();$('rez').showModal();$('rez').scrollTop=0};$('rzx').onclick=()=>$('rez').close();$('rzq').oninput=drawRez;
+$('rez').onclick=e=>{if(e.target===$('rez'))return $('rez').close();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r)openRec(b.dataset.r);
+  else if(b.dataset.f){const f=b.dataset.f;favs=favs.includes(f)?favs.filter(x=>x!==f):[...favs,f];save('ek-fav',favs);drawRez();[...$('rzall').querySelectorAll('.fav')].find(x=>x.dataset.f===f)?.focus({preventScroll:true})}};
+$('rdx').onclick=()=>$('rdlg').close();$('rdm').onclick=()=>pers(-1);$('rdplus').onclick=()=>pers(1);
+$('rdlg').onclick=e=>{if(e.target===$('rdlg'))$('rdlg').close()};
+$('rdz').onchange=e=>{const k=+e.target.dataset.k;e.target.checked?off.delete(k):off.add(k)};
+$('rda').onclick=()=>{const r=recipes().find(x=>x.id===rcur),l=r?scaled(r).filter((i,k)=>!off.has(k)):[];if(!l.length)return;const to=$('rdl').value;$('rdlg').close();$('rez').close();
+  go(to);document.querySelector('nav a').click();const have=items().filter(i=>!i.at).map(i=>({p:i.p,v:strip(i)})),ch={},back={};
+  // Gleiches steht nur einmal auf der Liste, die Mengen werden addiert
+  for(const i of l){const h=have.find(x=>core(x.v.name)===core(i.name));
+    if(h){const n=addAmount(h.v.name,i.n,i.u).slice(0,120);if(n===h.v.name)continue;if(!(h.p in back))back[h.p]=h.v;ch[h.p]=h.v={...h.v,name:n}}
+    else{const p=newId(),v={store,name:addAmount(i.name,i.n,i.u),dept:classify(i.name,words()),at:null};have.push({p,v});ch[p]=v;back[p]=null}}
+  if(!Object.keys(ch).length)return toast('Steht schon alles auf der Liste.');put(ch);toast('Zutaten stehen auf der Liste.',back)};
+// Rezept bearbeiten
+const zeile=(a='',n='')=>`<div class="zr"><input class="za" aria-label="Menge" placeholder="Menge" maxlength="20" autocomplete="off" value="${esc(a)}"><input class="zn" aria-label="Zutat" placeholder="Zutat" maxlength="80" autocomplete="off" value="${esc(n)}"><button class="zx" aria-label="Zutat entfernen">×</button></div>`;
+function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';$('ret').value='';
+  $('rezl').innerHTML=r?scaled(r).map(i=>zeile(exactText(i.n,i.u),i.name)).join(''):zeile()+zeile()+zeile();$('red').hidden=!d;$('red').textContent=r?.id.startsWith('v-')?'Original wiederherstellen':'Löschen';$('redlg').showModal();$('redlg').scrollTop=0}
+$('rznew').onclick=()=>editRec(null);$('rde').onclick=()=>editRec(recipes().find(x=>x.id===rcur));$('rec').onclick=()=>$('redlg').close();
+$('readd').onclick=()=>{$('rezl').insertAdjacentHTML('beforeend',zeile());$('rezl').lastChild.firstChild.focus()};
+$('rezl').onclick=e=>{const b=e.target.closest('.zx');if(b)b.parentNode.remove()};
+$('retake').onclick=()=>{const l=ingredients($('ret').value);if(!l.length)return;for(const z of[...$('rezl').children])if(![...z.querySelectorAll('input')].some(i=>i.value.trim()))z.remove();
+  $('rezl').insertAdjacentHTML('beforeend',l.map(i=>zeile(exactText(i.n,i.u),i.name)).join(''));$('ret').value='';$('ret').closest('details').open=false};
+$('res').onclick=()=>{const bad=(m,el)=>{$('rem').textContent=m;el.focus()},name=$('ren').value.trim(),base=+$('rep').value,lines=[];if(!name)return bad('Bitte einen Namen eingeben.',$('ren'));if(!Number.isInteger(base)||base<1||base>20)return bad('Bitte 1 bis 20 Personen eingeben.',$('rep'));
+  for(const z of $('rezl').children){const[a,n]=[...z.querySelectorAll('input')],m=a.value.trim(),t=n.value.replace(/[|\n]/g,' ').trim(),x=amount(m);if(!m&&!t)continue;if(!t)return bad('Zu dieser Menge fehlt die Zutat.',n);if(m&&(x.n==null||x.rest))return bad('Menge bitte wie 500 g, 2 oder 1 Dose schreiben.',a);lines.push((m+' '+t).trim())}
+  if(!lines.length)return bad('Bitte mindestens eine Zutat eingeben.',$('rezl').querySelector('input')??$('readd'));
+  const id=redit??newId('');put({['rezepte/'+id]:{name,base,text:lines.join('|')}});rn=base;save('ek-pers',rn);$('redlg').close();$('rzq').value='';drawRez();openRec(id)};
+$('red').onclick=()=>{const k='rezepte/'+redit,o=get(k),own=!redit.startsWith('v-');if(own&&$('red').textContent==='Löschen')return $('red').textContent='Wirklich löschen?';
+  $('redlg').close();$('rdlg').close();$('rez').close();put({[k]:null});if(o)toast(own?`${o.name} gelöscht.`:'Original wiederhergestellt.',{[k]:o})};
 $('q').oninput=drawOffers;
 $('offers').onclick=e=>{const b=e.target.closest('.of');if(!b)return;const n=b.dataset.o,h=onList(n);
   if(h.length){put(Object.fromEntries(h.map(i=>[i.p,null])));toast(`${n} von der Liste genommen.`,Object.fromEntries(h.map(i=>[i.p,strip(i)])))}
@@ -278,7 +337,7 @@ show();
 (async()=>{
   db=await (window.claude?.use?.('db')??null);if(!db){state='lokal';return show()}
   const sub=(c,f)=>db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;f(s)},()=>{state='offline';status()});
-  for(const c of['eigene','items','state','spend'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
+  for(const c of['eigene','items','state','spend','rezepte'])sub(c,s=>{for(const k in base)if(k.startsWith(c+'/'))delete base[k];for(const d of s.docs)base[c+'/'+d.id]=d.data();save('ek-base',base);draw()});
   sub('offers',s=>{offers=s.docs.map(d=>d.data());offLoaded=true;save('ek-off',offers);draw();drawOffers()});
   setTimeout(()=>{offLoaded=true;drawOffers()},10000);flush()
 })();

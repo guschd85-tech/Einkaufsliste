@@ -1,6 +1,6 @@
 const assert=require('assert');
 const f=require('fs').readFileSync(__dirname+'/logic.js','utf8');
-const m=new Function(f+';return{classify,parse,learn,spendTable,arrange,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
+const m=new Function(f+';return{classify,parse,learn,spendTable,arrange,amount,amountText,exactText,ingredients,addAmount,qty,setStore,KEYS:()=>KEYS,DEFAULT:()=>DEFAULT,orderOf,tripOf,qty,priceOf}')();
 const c={'Apfelsaft':'getraenke','2x Milch':'kuehl','Hafermilch':'kuehl','Reis':'vorrat','Eis':'tk','6 Eier':'kuehl','Kartoffelchips':'suesses','Passierte Tomaten':'vorrat','Tomaten':'obst','500 g Hackfleisch':'fleisch','TK Erbsen':'tk','Eistee':'getraenke','Joghurt mit Erdbeeren':'kuehl','Erdnussbutter':'fruehstueck','Klopapier':'haushalt','Toilettenpapier 3-lagig':'haushalt','Sonnencreme':'drogerie','Olivenöl':'vorrat','Glühbirne':'haushalt','Bananen':'obst','Vollkornbrot':'brot','Katzenfutter':'haushalt','Kaffee':'fruehstueck','Crème fraîche':'kuehl','Buntstifte':'sonst'};
 for(const[k,v]of Object.entries(c)){const g=m.classify(k);if(g!==v)console.log('FALSCH',k,g,'erwartet',v)}
 assert.equal(m.classify('Buntstifte',{'buntstifte':'haushalt'}),'haushalt');
@@ -26,3 +26,14 @@ console.log('Ausgaben ok');
 const A=s=>[...s].map(p=>({p})),W=(a,i,e)=>m.arrange(A(a),[...i],e).map(x=>x.p).join('');
 assert.equal(W('abcd',''),'abcd');assert.equal(W('abcd','zy'),'abcd');assert.equal(W('abcd','dcba'),'dcba');assert.equal(W('abcd','dba'),'dbca');assert.equal(W('abcd','cb'),'acdb');assert.equal(W('abcd','ca',true),'cabd');
 console.log('Verschieben ok');
+const I=s=>m.ingredients(s).map(i=>[i.name,m.amountText(i.n,i.u)].join('|'));
+assert.deepEqual(I('Für den Teig:\n1,5 kg Mehl\n500g Zucker\n½ TL Salz\n1 ½ l Milch\n2-3 Zwiebel(n), gewürfelt\n1 Dose/n Tomaten (stückig)\n2 Pck. Backpulver\n250 g\nButter\netwas Öl\n1/2 Bund Petersilie\n3 große Eier'),
+ ['Mehl|1,5 kg','Zucker|500 g','Salz|0,5 TL','Milch|1,5 l','Zwiebeln|3','Tomaten|1 Dose','Backpulver|2 Packungen','Butter|250 g','Öl|','Petersilie|1 Bund','Große Eier|3']);
+assert.deepEqual(m.ingredients('Salz|Öl|2 EL Olivenöl|Zucker').map(i=>i.home),[true,true,true,false]);
+assert.equal(m.addAmount('Mehl (800 g)',400,'g'),'Mehl (1,2 kg)');assert.equal(m.addAmount('Mehl (1,2 kg)',400,'g'),'Mehl (1,6 kg)');assert.equal(m.addAmount('Milch',200,'ml'),'Milch (200 ml)');assert.equal(m.addAmount('2x Milch',200,'ml'),'2x Milch');assert.equal(m.addAmount('Tomaten (2)',250,'g'),'Tomaten (2 + 250 g)');assert.equal(m.addAmount('Milch (die gute)',1,''),'Milch (die gute)');
+m.setStore('aldi');assert.equal(m.qty('Gehackte Tomaten (2 Dosen)'),2);assert.equal(m.qty('Zwiebeln (4)'),1);
+const RZ=new Function(require('fs').readFileSync(__dirname+'/rezepte.js','utf8')+';return REZEPTE')();assert.equal(Object.keys(RZ).length,30);
+for(const [n,s] of Object.entries(RZ)){const z=m.ingredients(s);assert.equal(z.length,s.split('|').length,n);for(const i of z){assert.notEqual(m.classify(i.name),'sonst',n+': '+i.name);assert(m.priceOf({name:i.name}).v!==null,n+': kein Preis für '+i.name)}}
+for(const s of Object.values(RZ))for(const f of[1/4,3/4,1.5])for(const i of m.ingredients(s)){const x=i.n==null?null:i.n*f,y=m.amount(m.exactText(x,i.u));if(x!=null){assert.equal(y.u,i.u);assert.equal(m.amountText(y.n/f,y.u),m.amountText(i.n,i.u),i.name+f)}}
+assert.equal(m.classify('Salsiccia'),'fleisch');
+console.log('Rezepte ok');
