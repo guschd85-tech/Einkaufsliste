@@ -18,9 +18,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Outfit',syst
 header{background:var(--acc);color:var(--on);padding:26px 0 18px;border-radius:0 0 30px 30px;transition:background .25s}
 header .w{position:relative}
 #home{position:absolute;right:18px;top:0;width:126px;height:96px;color:var(--logo);border-radius:14px}#logo{display:block;width:100%;height:100%}#home:active{opacity:.7}
-h1{font-size:25px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 header p{margin:6px 0 20px;line-height:1.25}
-#store{display:block;width:auto;min-height:44px;margin-top:10px;padding:6px 40px 6px 16px;border:0;font-weight:700;font-size:19px;color:#fff;-webkit-appearance:none;appearance:none;background:#1b1533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") right 15px center/14px no-repeat}
+#store{display:block;width:auto;min-height:46px;margin:0;padding:6px 38px 6px 16px;border:0;font-weight:700;font-size:19px;color:#fff;-webkit-appearance:none;appearance:none;background:#1b1533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") right 15px center/14px no-repeat}
 nav{display:flex;gap:4px;background:#1b1533;border-radius:18px;padding:5px}
 nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:600;padding:10px 4px;border-radius:14px}
 nav a[aria-current]{background:#fff;color:#1b1533}
@@ -56,8 +56,8 @@ ul,ol{list-style:none;margin:0;padding:0}
 .it .e{flex:none;width:40px;padding:0;background:none;color:var(--mute);font-size:22px}
 .dock{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:736px;margin:auto;display:flex;gap:8px;z-index:2;pointer-events:none}.dock>*{pointer-events:auto}
 #fab{flex:none;width:68px;min-height:68px;margin-left:auto;padding:0;border-radius:24px;background:var(--acc);color:var(--on);box-shadow:0 8px 28px #0006;display:grid;place-items:center}#fab svg{width:28px}
-.bar{flex:1;display:flex;align-items:center;background:light-dark(#1b1533,#3a3163);color:#fff;border-radius:24px;padding:10px 0;box-shadow:0 8px 28px #0006}
-.bar .w{flex:1;margin:0;display:flex;align-items:center;gap:10px;padding-inline:18px 12px}.bar button{padding-inline:14px;background:var(--acc);color:var(--on)}.bar b{flex:1;font-size:19px;font-weight:700;line-height:1.2}.bar b small{display:block;font-size:14px;font-weight:400;color:#d6d0ee}
+#finish{flex:1;min-height:68px;border-radius:24px;background:light-dark(#1b1533,#3a3163);color:#fff;font-size:19px;box-shadow:0 8px 28px #0006}
+#sum{max-width:calc(100% - 140px);margin:10px 0 4px}#sum b{display:block;font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.01em}#sum small{display:block;font-size:15px;line-height:1.3;margin-top:2px}
 #toast{position:fixed;left:18px;right:18px;bottom:104px;max-width:560px;margin:auto;background:#45d9ab;color:#1b1533;font-weight:500;border-radius:18px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:10px;z-index:3}
 #toast span{flex:1}#toast button{background:none;color:inherit;text-decoration:underline}
 .of{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 14px;padding:13px 14px;width:100%;text-align:left;font-weight:400;align-items:center}
@@ -72,7 +72,7 @@ dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:m
 label{display:block;font-weight:600;margin:12px 0 5px}
 /* Eigene Listen: ohne Preise, Abteilungen, Angebote und Laufweg */
 [data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav,#fab){display:none}
-#store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
+#store{max-width:calc(100% - 198px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
 /* Rezepte */
 #rez,#rdlg,#redlg{max-height:88dvh;overflow-y:auto;width:min(560px,calc(100% - 16px));max-width:none;padding:20px 18px}#rez{height:88dvh}
 #rzall h3{margin:18px 0 2px;color:var(--mute);font-size:15px}.lr .fav{flex:none;width:52px;padding:0;font-size:24px;color:var(--mute)}.lr .fav[aria-pressed=true]{color:light-dark(#b96a00,#ffc94d)}
@@ -95,10 +95,10 @@ header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--m);margin-right:5px}
 .br{padding:7px 0}.br div{display:flex;justify-content:space-between;gap:10px}.br b{font-weight:600}.br .tr{justify-content:flex-start;gap:2px;height:16px;margin-top:4px}.tr i{background:var(--m);min-width:3px}.tr i:last-child{border-radius:0 4px 4px 0}
 .buy{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;margin-top:6px;font-weight:400}.buy small{display:block;color:var(--mute);font-size:14px}.buy span:first-child{flex:1}.buy b{flex:none;font-weight:700}
-@media(max-width:379px){h1{font-size:23px}#home{width:92px;height:84px}.it .c{font-size:17px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
+@media(max-width:379px){#store{max-width:calc(100% - 162px);font-size:17px;padding-left:12px}#sum{max-width:calc(100% - 104px)}#home{width:92px;height:84px}.it .c{font-size:17px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
-<header><div class="w"><a id="home" target="_blank" rel="noopener"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg></a><div class="hd"><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div><button id="mlist">Listen</button><button id="mrez">Rezepte</button><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details><h1>Einkaufsliste</h1></div><select id="store" aria-label="Laden wählen"></select><p id="sub"></p>
+<header><div class="w"><a id="home" target="_blank" rel="noopener"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg></a><h1>Einkaufsliste</h1><div class="hd"><details id="menu"><summary aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div><button id="mlist">Listen</button><button id="mrez">Rezepte</button><button id="mstat">Ausgaben</button><button id="shopen">Teilen</button></div></details><select id="store" aria-label="Liste wählen"></select></div><p id="sum"><b id="total"></b><small id="count"></small></p><p id="sub"></p>
 <nav aria-label="Bereiche"><a href="#liste">Liste</a><a href="#angebote">Angebote</a><a href="#laufweg">Laufweg</a></nav></div></header>
 <main class="w">
 <section id="v-liste">
@@ -115,7 +115,7 @@ header .w{z-index:4}.hd{display:flex;align-items:center;gap:12px}
  <h2>Dein Laufweg</h2><p id="learned"></p><div id="route"></div><button class="x" id="reset">Laufweg zurücksetzen</button>
 </section></main>
 <footer class="w note"><p>Private App, nicht von ALDI SÜD, PENNY oder Rossmann. Logos und Marken gehören den jeweiligen Unternehmen.</p></footer>
-<div class="dock"><div class="bar" id="bar" hidden><div class="w"><b><span id="total"></span><small id="count"></small></b><button id="finish" aria-label="Einkauf beenden">Beenden</button></div></div><button id="fab" aria-label="Ausgaben anzeigen und filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2.2v-4.3z"/></svg></button></div>
+<div class="dock"><button id="finish" hidden>Einkauf beenden</button><button id="fab" aria-label="Ausgaben anzeigen und filtern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V20l-4-2.2v-4.3z"/></svg></button></div>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 <dialog id="lists" aria-labelledby="lsh"><div class="sh"><h2 id="lsh">Listen</h2><button id="lsx" aria-label="Schließen">×</button></div><div id="lsall"></div>
 <h3>Neue Liste</h3><p class="note">Eigene Listen haben keine Preise und zählen nicht zu den Ausgaben.</p><form class="add" id="lsform"><input id="lsn" aria-label="Name der neuen Liste" placeholder="z. B. Baumarkt" autocomplete="off" enterkeyhint="done" maxlength="30"><button class="p">Anlegen</button></form><p class="note" id="lsmsg" role="status"></p></dialog>
@@ -506,11 +506,11 @@ function draw(){
   $('auto').hidden=me||!hand;$('sub').textContent=me?'eigene Liste, ohne Preise':hand?'von dir sortiert':'sortiert nach deinem Weg';
   $('list').innerHTML=all.length?`<ul>${all.map(i=>`<li data-d="${me?'eigen':esc(i.dept)}" class="it${i.at?' on':''}"><button class="c" data-c="${esc(i.p)}" role="checkbox" aria-checked="${!!i.at}">${check}<span>${esc(i.name)}</span></button>${me?'':tag(price(i))}<button class="e" data-e="${esc(i.p)}" aria-label="${esc(i.name)} bearbeiten">⋯</button>${i.at||free.length<2?'':`<button class="h" data-h="${esc(i.p)}" aria-label="${esc(i.name)} verschieben, mit Pfeiltasten hoch und runter"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>`}</li>`).join('')}</ul>`
    :`<h2>Noch nichts auf der Liste</h2><p>${me?'Oben eintippen, was auf diese Liste soll.':'Artikel oben eintippen oder Angebote antippen. Die App sortiert sie nach deinem Laufweg.'}</p>`;
-  $('bar').hidden=!all.length||view()!=='liste';$('finish').hidden=!done;$('finish').textContent=me?'Aufräumen':'Beenden';$('finish').setAttribute('aria-label',me?'Aufräumen: Erledigtes entfernen':'Einkauf beenden');
+  $('finish').hidden=!done||view()!=='liste';$('finish').textContent=me?'Aufräumen':'Einkauf beenden';
   const ps=all.map(i=>({...price(i),at:i.at})),sum=l=>l.reduce((s,x)=>s+(x.v||0),0),none=ps.filter(x=>x.v===null).length;
   $('total').textContent=`${ps.some(x=>x.est)?'ca. ':''}${euro(sum(ps))}`;
-  $('count').textContent=[done?`${done} von ${all.length} im Wagen, ${euro(sum(ps.filter(x=>x.at)))}`:`${all.length} Artikel, ohne Pfand`,none?`${none} ohne Preis`:''].filter(Boolean).join(' · ');
-  if(me){$('total').textContent=`${done} von ${all.length} erledigt`;$('count').textContent=''}
+  $('count').textContent=[done?`${done} von ${all.length} im Wagen, ${euro(sum(ps.filter(x=>x.at)))}`:`${all.length} Artikel, ohne Pfand`,none?`${none}\u00a0ohne\u00a0Preis`:''].filter(Boolean).join(' · ');
+  if(me){$('total').textContent=all.length?`${done} von ${all.length} erledigt`:'Noch leer';$('count').textContent=''}
   const t=route().trips;$('learned').textContent=t?`Gelernt aus ${t} ${t===1?'Einkauf':'Einkäufen'}. Ältere Einkäufe zählen weniger.`:'Noch nichts gelernt. Das ist eine angenommene Startreihenfolge; sie passt sich an, sobald du im Laden abhakst und den Einkauf beendest.';
   $('route').innerHTML=ord.map(d=>`<div class="stop" data-d="${d}"><h3>${NAME[d]}</h3></div>`).join('');marks();status();if($('stat').open)drawStat()}
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
@@ -580,7 +580,7 @@ function drawStat(){
   const t=spendTable(all,$('fs').value,$('fm').value),{months,stores,sum,rows}=t,est=rows.some(x=>x.est);
   $('stsum').textContent=(est?'ca. ':'')+euro(sum());$('stinfo').textContent=`${rows.length} ${rows.length===1?'Einkauf':'Einkäufe'}${est?', teils geschätzt, ohne Pfand':''}`;
   $('vl').setAttribute('aria-pressed',!bars);$('vb').setAttribute('aria-pressed',bars);
-  if(!rows.length){$('stbody').innerHTML='<p>Noch keine Einkäufe für diese Auswahl. Ein Betrag zählt erst, wenn du den Einkauf mit „Beenden“ abschließt.</p>';return}
+  if(!rows.length){$('stbody').innerHTML='<p>Noch keine Einkäufe für diese Auswahl. Ein Betrag zählt erst, wenn du auf „Einkauf beenden“ tippst.</p>';return}
   const sw=s=>`<span class="sw" data-m="${s}"></span>`,short={aldi:'ALDI'},all3=stores.length>1;
   const bar=(name,v,max,parts)=>`<div class="br"><div><span>${name}</span><b>${euro(v)}</b></div><div class="tr">${parts.filter(([,x])=>x).map(([s,x])=>`<i data-m="${s}" style="width:${x/max*100}%" title="${STORES[s].name}: ${euro(x)}"></i>`).join('')}</div></div>`;
   const maxS=Math.max(...stores.map(s=>sum(s)),.01),maxM=Math.max(...months.map(m=>sum('',m)),.01);
