@@ -225,7 +225,7 @@ const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.standalone!==und
 let rec=null,noRec=!Rec||iOS,dikt=false,offen=null,ging=false;
 function said(t){const n=spoken(t),back={};if(!n.length)return toast('Nichts verstanden. Bitte nochmal versuchen.');
   const k=add(n,back);k?toast(`Dazu: ${Object.keys(back).map(p=>get(p).name).join(', ')}`,back):toast('Steht schon auf der Liste.')}
-function dictate(m=''){dikt=true;$('dhint').textContent=m+'Tippe auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“.';$('dhint').hidden=false;$('add').focus()}
+function dictate(m=''){dikt=true;$('dhint').textContent=m+'Tippe auf das Mikrofon der Tastatur, sprich und tippe dann auf „Dazu“. Auch mehrere Artikel auf einmal, z. B. „Milch, Brot und Käse“.';$('dhint').hidden=false;$('add').focus()}
 const dend=()=>{dikt=false;$('dhint').hidden=true};
 $('add').addEventListener('blur',()=>{if(!$('add').value.trim())dend()});
 $('mic').onclick=()=>{if(rec)return rec.stop();if(noRec)return dictate();
