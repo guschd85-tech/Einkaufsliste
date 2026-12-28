@@ -137,3 +137,14 @@ function priceOf(i, own = {}, offerPrice = null) {
   const o = i.op ?? offerPrice, m = own[core(i.name)], e = m ?? o ?? estimate(i.name);
   return { v: e == null ? null : Math.round(e*qty(i.name)*100)/100, est: m == null && o == null };
 }
+
+// Ausgaben: list = [{store, date: 'JJJJ-MM-TT', sum}], leerer Filter = alle. In Cent gerechnet.
+function spendTable(list, store = '', month = '') {
+  const rows = list.filter(x => (!store || x.store === store) && (!month || x.date.startsWith(month)));
+  return {
+    rows: [...rows].sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0),
+    months: [...new Set(rows.map(x => x.date.slice(0,7)))].sort().reverse(),
+    stores: Object.keys(STORES).filter(s => !store || s === store),
+    sum: (s, m) => rows.reduce((c,x) => c + ((!s || x.store === s) && (!m || x.date.startsWith(m)) ? Math.round(x.sum*100) : 0), 0) / 100
+  };
+}

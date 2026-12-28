@@ -38,9 +38,9 @@ async function move(c,keep){
 const linked=location.hash.slice(1).split('~').slice(1).join('~');
 window.webReady=(async()=>{
   if(linked&&linked!==conf&&OKCONF.test(linked)){
-    const mine=Object.keys(T).some(k=>k.startsWith('items/'))||conf;
-    if(!mine||confirm(conf?'Zu dieser anderen gemeinsamen Liste wechseln?':'Der gemeinsamen Liste beitreten? Deine Artikel kommen mit auf die Liste.'))
-      try{await move(linked,k=>!conf&&k.startsWith('items/'));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
+    const mine=Object.keys(T).some(k=>/^(items|spend)\//.test(k))||conf;
+    if(!mine||confirm(conf?'Zu dieser anderen gemeinsamen Liste wechseln?':'Der gemeinsamen Liste beitreten? Deine Artikel und Ausgaben kommen mit dazu.'))
+      try{await move(linked,k=>!conf&&/^(items|spend)\//.test(k));conf=linked;T={}}catch{alert('Beitreten hat nicht geklappt. Internet prüfen und Link erneut öffnen.')}
   }
   if(conf){listen();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&es.readyState===2)listen()})}
   // Verknüpfung in der Adresse halten: iOS übernimmt sie so in das Home-Bildschirm-Symbol
