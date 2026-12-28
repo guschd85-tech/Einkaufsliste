@@ -24,7 +24,7 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git commit -m "Angebote aktualisiert" angebote.json && git push
           exit $ergebnis
-      - run: mkdir _site && cp index.html sw.js icon.png manifest.json angebote.json _site/ && cp -r buecher _site/
+      - run: mkdir _site && cp index.html sw.js icon.png manifest.json angebote.json _site/
       - uses: actions/upload-pages-artifact@v3
       - uses: actions/deploy-pages@v4
         id: p
