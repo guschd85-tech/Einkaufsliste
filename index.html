@@ -44,12 +44,12 @@ ul,ol{list-style:none;margin:0;padding:0}
 #list ul,.ofs{display:grid;gap:8px}
 .it,.of{background:color-mix(in srgb,var(--c) 14%,var(--bg));border-radius:18px}
 .it{display:flex;align-items:center;padding-left:14px}
-.it .c{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:14px;padding:10px 0;min-height:58px;font-weight:500;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.it .c{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:none;border-radius:14px;padding:10px 0;min-height:58px;font-weight:500;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .it.on{background:var(--soft)}
 .box{flex:none;width:30px;height:30px;border:2.5px solid var(--c);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
 .box svg{display:none;width:17px}.on .box{background:var(--c)}.on .box svg{display:block;stroke:var(--bg)}
 .on .c span:last-child{text-decoration:line-through;color:var(--mute)}
-.it .m{flex:none;font-size:16px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
+.it .m{flex:none;font-size:15px;font-weight:700;padding-left:10px;white-space:nowrap}.it .m.est{font-weight:400;color:var(--mute)}.on .m{color:var(--mute)}
 .it .h{flex:none;width:44px;min-height:58px;padding:0;background:none;color:var(--mute);touch-action:none;cursor:grab;display:grid;place-items:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it .h svg{width:20px;pointer-events:none}.it.drag{position:relative;z-index:1;box-shadow:0 8px 24px #0005}.it.drag .h{cursor:grabbing}
 #auto{width:100%;margin-bottom:10px;min-height:44px;font-size:15px}
 .it .e{flex:none;width:40px;padding:0;background:none;color:var(--mute);font-size:22px}
@@ -93,7 +93,7 @@ label{display:block;font-weight:600;margin:12px 0 5px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--m);margin-right:5px}
 .br{padding:7px 0}.br div{display:flex;justify-content:space-between;gap:10px}.br b{font-weight:600}.br .tr{justify-content:flex-start;gap:2px;height:16px;margin-top:4px}.tr i{background:var(--m);min-width:3px}.tr i:last-child{border-radius:0 4px 4px 0}
 .buy{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;margin-top:6px;font-weight:400}.buy small{display:block;color:var(--mute);font-size:14px}.buy span:first-child{flex:1}.buy b{flex:none;font-weight:700}
-@media(max-width:379px){#store,#sum{max-width:calc(100% - 104px)}#home{width:92px;height:84px}.it .c{font-size:17px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
+@media(max-width:379px){#store,#sum{max-width:calc(100% - 104px)}#home{width:92px;height:84px}.it .c{font-size:16px;gap:10px}#stat table{font-size:13px}#stat thead th{font-size:12px}#stat th,#stat td{padding-inline:2px}.two select{font-size:16px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 </style></head><body>
 <header><div class="w"><a id="home" target="_blank" rel="noopener"><svg id="logo" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd"/></svg></a><h1>Einkaufsliste</h1><select id="store" aria-label="Liste wählen"></select><p id="sum"><b id="total"></b><small id="count"></small></p><p id="sub"></p>
