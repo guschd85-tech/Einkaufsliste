@@ -11,7 +11,7 @@ r('content="width=device-width,initial-scale=1">', '''content="width=device-widt
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Einkauf"><meta name="theme-color" content="#1554d1"><meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">''')
-r('/* Ausgaben;', '''#share h3{margin-top:22px}#share p{margin:4px 0 10px}#share{max-height:88dvh;overflow-y:auto}
+r('/* Ausgaben;', '''#share h3{margin-top:22px}#share p{margin:4px 0 10px}
 /* Ausgaben;''')
 r('<dialog id="stat"', '''<dialog id="share" aria-labelledby="shh"><div class="sh"><h2 id="shh">Teilen</h2><button id="shx" aria-label="Schließen">×</button></div>
 <h3>App mit gemeinsamer Liste</h3>

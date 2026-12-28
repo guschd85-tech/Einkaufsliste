@@ -67,20 +67,22 @@ ul,ol{list-style:none;margin:0;padding:0}
 .pr s{display:block;font-size:14px;font-weight:400;margin-top:5px}
 .note{color:var(--mute);font-size:15px}
 a.l{color:light-dark(#5f45d6,#ab9bff);font-weight:600}
-dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:22px}#dlg:focus{outline:none}dialog::backdrop{background:#000a}
+/* Der Dialog füllt den ganzen Bildschirm, das sichtbare Fenster ist .pan: So trifft jeder Tipp daneben den Dialog selbst (iOS) */
+dialog[open]{display:grid}dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#000a;color:var(--ink);place-items:center;overflow:hidden;cursor:pointer}
+.pan{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding:22px;border-radius:26px;background:var(--bg);cursor:auto}#dlg:focus{outline:none}dialog::backdrop{background:none}
 label{display:block;font-weight:600;margin:12px 0 5px}
 /* Eigene Listen: ohne Preise, Abteilungen, Angebote und Laufweg */
 [data-d=eigen]{--c:light-dark(#0f766e,#4fd1c0)}body[data-own] :is([for=ed],#ed,[for=epr],#epr,#eh,header nav){display:none}
-#store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists{max-height:88dvh;overflow-y:auto}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
+#store{max-width:calc(100% - 140px);text-overflow:ellipsis}#lists h3{margin-top:22px}.lr{display:flex;gap:6px;margin-top:6px}.lr button{min-height:56px}.lr .go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}.lr .go span{flex:1;overflow-wrap:anywhere}.lr .go small{color:var(--mute);font-size:14px;font-weight:400;white-space:nowrap}.lr .go[aria-current]{box-shadow:inset 0 0 0 2px var(--ink)}.lr i{flex:none;width:12px;height:12px;border-radius:4px}.lr .ed{flex:none;width:52px;padding:0;font-size:22px}
 /* Rezepte */
-#rez,#rdlg,#redlg{max-height:88dvh;overflow-y:auto;width:min(560px,calc(100% - 16px));max-width:none;padding:20px 18px}#rez{height:88dvh}
+:is(#rez,#rdlg,#redlg,#stat) .pan{width:min(560px,calc(100% - 16px));padding:20px 18px}#rez .pan{height:88dvh}
 #rzall h3{margin:18px 0 2px;color:var(--mute);font-size:15px}.lr .fav{flex:none;width:52px;padding:0;font-size:24px;color:var(--mute)}.lr .fav[aria-pressed=true]{color:light-dark(#b96a00,#ffc94d)}
 .stp{display:flex;align-items:center;gap:10px;margin:14px 0}.stp button{width:52px;padding:0;font-size:24px}.stp b{min-width:112px;text-align:center}
 .zu{display:flex;align-items:center;gap:12px;min-height:46px;margin:0;font-weight:500;border-bottom:1px solid var(--line)}.zu input{flex:none;width:24px;min-height:24px;height:24px;margin:0;padding:0;accent-color:light-dark(#1b8f45,#5fd48a)}.zu span{flex:1;overflow-wrap:anywhere}.zu small{font-size:16px;color:var(--mute);white-space:nowrap}
 #rznew{flex:none}.zr{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;margin-top:6px}.zr input{padding-inline:12px}.zr button{padding:0;font-size:22px}
 /* Ausgaben; Diagrammfarben je Markt auf Unterscheidbarkeit geprüft */
 [data-m=aldi]{--m:light-dark(#1554d1,#4a82f0)}[data-m=penny]{--m:light-dark(#e0a800,#c98500)}[data-m=rossmann]{--m:light-dark(#c3002d,#e0355a)}
-#stat{width:min(560px,calc(100% - 16px));max-width:none;max-height:88dvh;margin:auto auto 8px;padding:20px 18px;overflow-y:auto}
+#stat .pan{align-self:end;margin-bottom:8px}
 .sh{display:flex;align-items:center;justify-content:space-between}.sh h2{margin:0}.sh button{width:48px;padding:0;font-size:24px}button#ex{display:grid;place-items:center;color:#ff4b50}#ex svg{width:24px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{margin-top:10px}.two select{padding-inline:12px}
 .big{font-size:42px;font-weight:700;line-height:1.05;margin:18px 0 2px;letter-spacing:-.02em}
@@ -231,8 +233,8 @@ $('es').onclick=()=>{const v=get(cur),n=$('en').value.trim(),d=$('ed').value;if(
   if(pr===null)delete map[k];else if(was.est||was.v!==pr)map[k]=pr;
   if(JSON.stringify(map)!==JSON.stringify(own()))ch[key('prices')]={map};if(d!==classify(n,words()))ch[key('words')]={map:{...words(),[core(n)]:d}};$('dlg').close();put(ch)};
 // Tippen neben ein Fenster bricht ab. Nicht beim Rezept-Bearbeiten, dort ginge zu viel Eingabe verloren
-for(const d of document.querySelectorAll('dialog:not(#redlg)')){let hit=false;const out=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
-  d.addEventListener('pointerdown',e=>hit=out(e));d.addEventListener('click',e=>{if(hit&&out(e))d.close();hit=false})}
+for(const d of document.querySelectorAll('dialog')){const w=document.createElement('div');w.className='pan';w.append(...d.childNodes);d.append(w);if(d.id==='redlg')continue;
+  let hit=false;d.addEventListener('pointerdown',e=>hit=e.target===d);d.addEventListener('click',e=>{if(hit&&e.target===d)d.close();hit=false})}
 $('ec').onclick=()=>$('dlg').close();
 $('ex').onclick=()=>{const p=cur,v=get(p);$('dlg').close();if(v){put({[p]:null});toast(`${v.name} gelöscht.`,{[p]:v})}};
 $('finish').onclick=()=>{const c=items().filter(i=>i.at),old=route(),{visited,ms}=tripOf(c),ch=Object.fromEntries(c.map(i=>[i.p,null])),back=Object.fromEntries(c.map(i=>[i.p,strip(i)]));
@@ -304,7 +306,7 @@ function drawRec(){const r=recipes().find(x=>x.id===rcur);if(!r)return $('rdlg')
   $('rdz').innerHTML=scaled(r).map((i,k)=>`<label class="zu"><input type="checkbox" data-k="${k}"${off.has(k)?'':' checked'}><span>${esc(i.name)}</span><small>${amountText(i.n,i.u)}</small></label>`).join('')}
 function openRec(id){const r=recipes().find(x=>x.id===id);if(!r)return;rcur=id;if(!(rn>=1&&rn<=20))rn=4;off=new Set(ingredients(r.text).flatMap((i,k)=>i.home?[k]:[]));$('rdl').innerHTML=menuHtml;$('rdl').value=store;drawRec();if(!$('rdlg').open)$('rdlg').showModal()}
 const pers=d=>{rn=Math.max(1,Math.min(20,rn+d));save('ek-pers',rn);drawRec()};
-$('mrez').onclick=()=>{$('rzq').value='';drawRez();$('rez').showModal();$('rez').scrollTop=0};$('rzx').onclick=()=>$('rez').close();$('rzq').oninput=drawRez;
+$('mrez').onclick=()=>{$('rzq').value='';drawRez();$('rez').showModal();$('rez').firstChild.scrollTop=0};$('rzx').onclick=()=>$('rez').close();$('rzq').oninput=drawRez;
 $('rez').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.r)openRec(b.dataset.r);
   else if(b.dataset.f){const f=b.dataset.f;favs=favs.includes(f)?favs.filter(x=>x!==f):[...favs,f];save('ek-fav',favs);drawRez();[...$('rzall').querySelectorAll('.fav')].find(x=>x.dataset.f===f)?.focus({preventScroll:true})}};
@@ -320,7 +322,7 @@ $('rda').onclick=()=>{const r=recipes().find(x=>x.id===rcur),l=r?scaled(r).filte
 // Rezept bearbeiten
 const zeile=(a='',n='')=>`<div class="zr"><input class="za" aria-label="Menge" placeholder="Menge" maxlength="20" autocomplete="off" value="${esc(a)}"><input class="zn" aria-label="Zutat" placeholder="Zutat" maxlength="80" autocomplete="off" value="${esc(n)}"><button class="zx" aria-label="Zutat entfernen">×</button></div>`;
 function editRec(r){redit=r?.id??null;const d=r&&get('rezepte/'+r.id);$('reh').textContent=r?'Rezept bearbeiten':'Neues Rezept';$('ren').value=r?.name??'';$('rep').value=rn;$('rem').textContent='';$('ret').value='';
-  $('rezl').innerHTML=r?scaled(r).map(i=>zeile(exactText(i.n,i.u),i.name)).join(''):zeile()+zeile()+zeile();$('red').hidden=!d;$('red').textContent=r?.id.startsWith('v-')?'Original wiederherstellen':'Löschen';$('redlg').showModal();$('redlg').scrollTop=0}
+  $('rezl').innerHTML=r?scaled(r).map(i=>zeile(exactText(i.n,i.u),i.name)).join(''):zeile()+zeile()+zeile();$('red').hidden=!d;$('red').textContent=r?.id.startsWith('v-')?'Original wiederherstellen':'Löschen';$('redlg').showModal();$('redlg').firstChild.scrollTop=0}
 $('rznew').onclick=()=>editRec(null);$('rde').onclick=()=>editRec(recipes().find(x=>x.id===rcur));$('rec').onclick=()=>$('redlg').close();
 $('readd').onclick=()=>{$('rezl').insertAdjacentHTML('beforeend',zeile());$('rezl').lastChild.firstChild.focus()};
 $('rezl').onclick=e=>{const b=e.target.closest('.zx');if(b)b.parentNode.remove()};
